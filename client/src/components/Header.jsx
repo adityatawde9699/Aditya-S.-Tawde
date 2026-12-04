@@ -36,7 +36,10 @@ export default function Header() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       el.style.setProperty('--progress', progress.toFixed(4));
-      el.style.setProperty('--x', `${Math.round((el.clientWidth - 32) * progress)}px`);
+      const x = (el.clientWidth - 32) * progress;
+      el.style.setProperty('--x', `${Math.round(x)}px`);
+      // Roll without slipping: one turn per circumference travelled (32px ball).
+      el.style.setProperty('--spin', `${Math.round((x / (Math.PI * 32)) * 360)}deg`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -76,7 +79,14 @@ export default function Header() {
     </div>
     <div ref={meter} className={styles.meter} aria-hidden="true">
       <span className={styles.meterLine} />
-      <span className={styles.rider}><img src="/images/avatar.webp" width="32" height="32" alt="" decoding="async" />{active && <i key={active} className={styles.pulse} />}</span>
+      <span className={styles.rider}>
+        <svg className={styles.ball} viewBox="0 0 32 32" width="32" height="32">
+          <defs><clipPath id="ball-clip"><circle cx="16" cy="16" r="15" /></clipPath></defs>
+          <circle cx="16" cy="16" r="15" />
+          <g clipPath="url(#ball-clip)"><path d="M4.6 4.4C12.2 10.2 12.2 21.8 4.6 27.6M27.4 4.4C19.8 10.2 19.8 21.8 27.4 27.6" /></g>
+        </svg>
+        {active && <i key={active} className={styles.pulse} />}
+      </span>
     </div>
   </header>;
 }

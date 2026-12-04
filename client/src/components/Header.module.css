@@ -11,10 +11,12 @@
 .toggle { display: none; }
 .available { font-size: .8125rem; color: var(--text-secondary); }
 /* Reading meter: a hairline that grows with the page, with the avatar riding its tip. */
-.meter { --progress: 0; --x: 0px; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
+.meter { --progress: 0; --x: 0px; --spin: 0deg; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
 .meterLine { position: absolute; inset: 0; background: var(--text-primary); transform-origin: left; transform: scaleX(var(--progress)); }
 .rider { position: absolute; top: -16px; left: 0; width: 32px; height: 32px; transform: translateX(var(--x)); opacity: clamp(0, calc(var(--progress) * 40), 1); }
-.rider img { display: block; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--text-primary); background: #000000; box-shadow: 0 3px 10px #000000B3; }
+.ball { display: block; width: 32px; height: 32px; transform: rotate(var(--spin)); filter: drop-shadow(0 3px 6px #000000B3); }
+.ball circle { fill: #E4E4E4; }
+.ball path { fill: none; stroke: #000000; stroke-width: 1.6; stroke-linecap: round; }
 .pulse { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--text-primary); opacity: 0; }
 @keyframes meterPulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
 @media (prefers-reduced-motion: no-preference) { .pulse { animation: meterPulse 900ms var(--ease-out); } }

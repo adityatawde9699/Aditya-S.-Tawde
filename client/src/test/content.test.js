@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bundledContent, normalizeContent } from '../data/contentShape';
+import { bundledContent, normalizeContent, PROJECT_CATEGORIES } from '../data/contentShape';
 import { INITIAL_CONTENT } from '../data/content';
 
 describe('site content', () => {
@@ -7,6 +7,8 @@ describe('site content', () => {
     const content = bundledContent();
     expect(content.featured).toHaveLength(9);
     expect(content.archive).toHaveLength(16);
+    const categories = PROJECT_CATEGORIES.map(([id]) => id);
+    for (const project of [...content.featured, ...content.archive]) expect(categories, project.id).toContain(project.category);
     expect(content.certifications).toHaveLength(18);
     expect(INITIAL_CONTENT.featured.length).toBeGreaterThan(0);
   });

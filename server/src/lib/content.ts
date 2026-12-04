@@ -9,6 +9,7 @@ import {
   projects,
   skills,
 } from '../db/schema.js';
+import { toCategory } from './categories.js';
 
 /**
  * Site content in the exact shape the portfolio renders
@@ -17,13 +18,13 @@ import {
 export const CONTENT_VERSION = 1;
 
 export type FeaturedProject = {
-  id: string; title: string; subtitle: string; categoryDisplay: string; status: string;
+  id: string; category: string; title: string; subtitle: string; categoryDisplay: string; status: string;
   problem: string; system: string; built: string; techStack: string[]; notes: string[]; flow: string[];
   detail: string; visual: string; seoDescription: string; githubLink: string | null; liveLink: string | null;
   caseStudy: { challenge: string; approach: string; implementation: string; boundaries: string };
 };
 export type ArchiveProject = {
-  id: string; title: string; purpose: string; techStack: string[];
+  id: string; category: string; title: string; purpose: string; techStack: string[];
   githubLink: string | null; liveLink: string | null; sourceNote: string;
 };
 export type SiteContent = {
@@ -56,13 +57,11 @@ export function dateToMonthYear(value: string | null): string {
   return MONTHS[month - 1] ? `${MONTHS[month - 1]} ${year}` : '';
 }
 
-const AI_CATEGORY = /\b(ai|ml|machine learning|nlp|rag|vision|llm)\b/i;
-
 /** Content -> database rows (in display order). */
 export function contentToRows(content: SiteContent) {
   const featuredRows = content.featured.map((p, i) => ({
     slug: p.id, title: p.title, description: p.subtitle, status: 'PUBLISHED', isFeatured: true, order: i + 1,
-    category: AI_CATEGORY.test(p.categoryDisplay) ? 'AI_ML' : 'OTHER',
+    category: toCategory(p.category),
     subtitle: p.subtitle, categoryDisplay: p.categoryDisplay, statusLabel: p.status,
     problem: p.problem, system: p.system, built: p.built, techList: p.techStack, notes: p.notes, flow: p.flow,
     detail: p.detail, visual: p.visual, seoDescription: p.seoDescription,
@@ -72,7 +71,7 @@ export function contentToRows(content: SiteContent) {
   }));
   const archiveRows = content.archive.map((p, i) => ({
     slug: p.id, title: p.title, description: p.purpose, status: 'PUBLISHED', isFeatured: false, order: 100 + i,
-    category: 'OTHER', techList: p.techStack, githubLink: p.githubLink, liveLink: p.liveLink, sourceNote: p.sourceNote,
+    category: toCategory(p.category), techList: p.techStack, githubLink: p.githubLink, liveLink: p.liveLink, sourceNote: p.sourceNote,
   }));
   const certificationRows = [
     ...(content.professionalCertification ? [{
@@ -125,14 +124,14 @@ export function rowsToContent(rows: Rows): SiteContent {
   return {
     version: CONTENT_VERSION,
     featured: published.filter((p) => p.isFeatured).map((p) => ({
-      id: p.slug || slugify(p.title) || `project-${p.id}`, title: p.title, subtitle: p.subtitle || p.description,
+      id: p.slug || slugify(p.title) || `project-${p.id}`, category: toCategory(p.category), title: p.title, subtitle: p.subtitle || p.description,
       categoryDisplay: p.categoryDisplay, status: p.statusLabel, problem: p.problem, system: p.system, built: p.built,
       techStack: p.techList, notes: p.notes, flow: p.flow, detail: p.detail, visual: p.visual, seoDescription: p.seoDescription,
       githubLink: p.githubLink || null, liveLink: p.liveLink || null,
       caseStudy: { challenge: p.caseChallenge, approach: p.caseApproach, implementation: p.caseImplementation, boundaries: p.caseBoundaries },
     })),
     archive: published.filter((p) => !p.isFeatured).map((p) => ({
-      id: p.slug || slugify(p.title) || `project-${p.id}`, title: p.title, purpose: p.description, techStack: p.techList,
+      id: p.slug || slugify(p.title) || `project-${p.id}`, category: toCategory(p.category), title: p.title, purpose: p.description, techStack: p.techList,
       githubLink: p.githubLink || null, liveLink: p.liveLink || null, sourceNote: p.sourceNote,
     })),
     skills: [...groups].map(([title, badges]) => ({ title, badges })),

@@ -3,6 +3,7 @@ import { etag } from 'hono/etag';
 
 import { config } from '../config.js';
 import { cached } from '../lib/cache.js';
+import { PROJECT_CATEGORIES } from '../lib/categories.js';
 import { getContent } from '../lib/content.js';
 import {
   getCertifications,
@@ -24,7 +25,7 @@ import {
 const portfolio = new Hono();
 
 const TTL = config.cacheTtlSeconds;
-const PROJECT_CATEGORIES = new Set(['WEB', 'MOBILE', 'AI_ML', 'DATA', 'DESKTOP', 'OTHER']);
+const CATEGORY_FILTER = new Set<string>(PROJECT_CATEGORIES);
 
 // ETag for conditional requests; Cache-Control for browser/CDN caching.
 portfolio.use('*', etag());
@@ -40,7 +41,7 @@ portfolio.use('*', async (c, next) => {
 portfolio.get('/projects/', async (c) => {
   const featured = c.req.query('featured')?.toLowerCase() === 'true';
   const rawCategory = c.req.query('category')?.toUpperCase();
-  if (rawCategory && !PROJECT_CATEGORIES.has(rawCategory)) return c.json([]);
+  if (rawCategory && !CATEGORY_FILTER.has(rawCategory)) return c.json([]);
   const category = rawCategory || undefined;
   const key = `projects:${featured ? 'featured' : 'all'}:${category ?? ''}`;
   const data = await cached(key, TTL, () => getProjects({ featured, category }));

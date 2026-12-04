@@ -3,6 +3,7 @@
   "featured": [
     {
       "id": "amadeus-ai",
+      "category": "GENERATIVE_AI",
       "title": "Amadeus AI",
       "subtitle": "Local-first AI assistant with LangGraph and hybrid retrieval",
       "categoryDisplay": "Generative AI / RAG",
@@ -51,6 +52,7 @@
     },
     {
       "id": "sonara",
+      "category": "GENERATIVE_AI",
       "title": "Sonara",
       "subtitle": "Local document-to-speech reader with read-along highlighting",
       "categoryDisplay": "Speech / local AI desktop",
@@ -98,6 +100,7 @@
     },
     {
       "id": "fake-review-system",
+      "category": "MACHINE_LEARNING",
       "title": "Fake Review Detection",
       "subtitle": "NLP review classification with TF-IDF and LinearSVC",
       "categoryDisplay": "Machine learning / NLP",
@@ -141,6 +144,7 @@
     },
     {
       "id": "indus",
+      "category": "MACHINE_LEARNING",
       "title": "Industrial Equipment Failure Prediction",
       "subtitle": "Imbalanced failure classification with Random Forest",
       "categoryDisplay": "Machine learning / tabular data",
@@ -186,6 +190,7 @@
     },
     {
       "id": "ledger",
+      "category": "FULL_STACK",
       "title": "Ledger",
       "subtitle": "AI personal finance application with receipt extraction",
       "categoryDisplay": "AI / data-driven software",
@@ -232,6 +237,7 @@
     },
     {
       "id": "cognate",
+      "category": "MOBILE_DESKTOP",
       "title": "Cognate",
       "subtitle": "Local-first intelligent planning",
       "categoryDisplay": "Local-first software",
@@ -275,6 +281,7 @@
     },
     {
       "id": "lunamatch",
+      "category": "COMPUTER_VISION",
       "title": "LunaMatch",
       "subtitle": "AI-assisted lunar image correspondence",
       "categoryDisplay": "Computer vision / geospatial",
@@ -318,6 +325,7 @@
     },
     {
       "id": "climax",
+      "category": "COMPUTER_VISION",
       "title": "ClimaX",
       "subtitle": "Environmental intelligence",
       "categoryDisplay": "Environmental / geospatial AI",
@@ -363,6 +371,7 @@
     },
     {
       "id": "neurox",
+      "category": "MOBILE_DESKTOP",
       "title": "NeuroX",
       "subtitle": "Voice-first cognitive support",
       "categoryDisplay": "Accessible / supportive software",
@@ -407,6 +416,7 @@
   "archive": [
     {
       "id": "swarmguard",
+      "category": "AI_RESEARCH",
       "title": "SwarmGuard",
       "purpose": "Research framework for auditing multi-agent AI safety: a provenance graph detects refusal laundering and blind task decomposition, and a pre-action policy gate can block prohibited actions. In 150 scripted control trials, enforcement cut successful violations from 40% to 0% with benign success unchanged; real-model runs failed too often to judge.",
       "techStack": [
@@ -422,6 +432,7 @@
     },
     {
       "id": "cardioai",
+      "category": "MACHINE_LEARNING",
       "title": "CardioAI",
       "purpose": "Educational heart-disease classifier on the UCI Cleveland data (303 rows) with training-only cross-validation for model selection, a FastAPI service and a React dashboard. The selected Logistic Regression reached 0.967 ROC-AUC and 92.9% recall on a 61-row held-out set; it is not a diagnostic tool.",
       "techStack": [
@@ -439,6 +450,7 @@
     },
     {
       "id": "flowsyncai",
+      "category": "AI_RESEARCH",
       "title": "FlowSync AI",
       "purpose": "Traffic-signal research simulator for five connected intersections, built for the Seva First Innovation Challenge 2026. It compares fixed-time, actuated, Max Pressure and an incident-aware decentralized controller on paired seeds in SUMO or a fallback simulator; no controller is claimed better yet.",
       "techStack": [
@@ -456,6 +468,7 @@
     },
     {
       "id": "coffee-n-me",
+      "category": "FULL_STACK",
       "title": "Coffee’n me",
       "purpose": "Editorial publishing with OAuth, a rich-text writer, searchable paginated archive, and role-based admin tools.",
       "techStack": [
@@ -473,6 +486,7 @@
     },
     {
       "id": "arth-neeti-game",
+      "category": "GAMES_FRONTEND",
       "title": "Arth-Neeti",
       "purpose": "A turn-based first-year-of-work simulation teaching financial literacy through income, expenses, investment choices, and contextual AI advice.",
       "techStack": [
@@ -489,6 +503,7 @@
     },
     {
       "id": "amadeus-chat",
+      "category": "GENERATIVE_AI",
       "title": "Amadeus-chat",
       "purpose": "Deterministic-first, one-shot CLI for tasks, BM25L knowledge-note search, Git help, web research, and system maintenance; local GGUF is optional.",
       "techStack": [
@@ -504,6 +519,7 @@
     },
     {
       "id": "system-32-inter-view-ai",
+      "category": "GENERATIVE_AI",
       "title": "InterView AI",
       "purpose": "Resume- and job-description-based interview practice with Gemini answer feedback, local transcription and speech playback; browser microphone capture is not implemented.",
       "techStack": [
@@ -521,6 +537,7 @@
     },
     {
       "id": "librarypro",
+      "category": "MOBILE_DESKTOP",
       "title": "LibraryPro",
       "purpose": "Java desktop library operations for catalog, members, issue and return workflows, overdue fines, audit history, and deduplicated CSV/XLSX imports.",
       "techStack": [
@@ -536,6 +553,7 @@
     },
     {
       "id": "nexusarena",
+      "category": "GAMES_FRONTEND",
       "title": "NexusArena",
       "purpose": "Frontend gaming and tournament prototype with DOM interactions, animation, and countdown logic.",
       "techStack": [
@@ -548,6 +566,7 @@
     },
     {
       "id": "crystalreadymades.com",
+      "category": "FULL_STACK",
       "title": "CrystalReadymades",
       "purpose": "Fashion and décor catalog with account endpoints and a Django REST backend.",
       "techStack": [
@@ -561,6 +580,7 @@
     },
     {
       "id": "nirman",
+      "category": "FULL_STACK",
       "title": "NIRMAN",
       "purpose": "Smart India Hackathon 2026 prototype for industrial approvals: rules work out which approvals a project needs and in what order, documents are checked against the project profile, and an explainable point-based risk score supports an officer’s decision. A demonstration with no government connections.",
       "techStack": [
@@ -577,6 +597,7 @@
     },
     {
       "id": "ai-quest",
+      "category": "FULL_STACK",
       "title": "AI QR Quest",
       "purpose": "Platform for a three-round campus QR treasure hunt: team logins, QR scanning, quizzes, rolling batches, a live leaderboard and organizer controls. A local load test served 1,000 simultaneous team sessions without errors.",
       "techStack": [
@@ -593,6 +614,7 @@
     },
     {
       "id": "home",
+      "category": "FULL_STACK",
       "title": "Home services marketplace",
       "purpose": "NestJS backend for a local-services marketplace: bookings, provider records, Razorpay payments with webhook handling, Firebase sign-in and role checks. The client apps in its README are not in the repository yet.",
       "techStack": [
@@ -610,6 +632,7 @@
     },
     {
       "id": "interactive-portfolio-website",
+      "category": "GAMES_FRONTEND",
       "title": "Interactive portfolio",
       "purpose": "An earlier portfolio built around a scroll-driven canvas image sequence, with image preloading and smooth scrolling.",
       "techStack": [
@@ -626,6 +649,7 @@
     },
     {
       "id": "admission-system",
+      "category": "FULL_STACK",
       "title": "Admission system",
       "purpose": "Flask admission form with Razorpay payment links and Telegram notifications for administrators, built with a collaborator.",
       "techStack": [
@@ -642,6 +666,7 @@
     },
     {
       "id": "queuebite",
+      "category": "FULL_STACK",
       "title": "QueueBite",
       "purpose": "Canteen-ordering prototype with order models and registration/profile endpoints.",
       "techStack": [
@@ -658,15 +683,16 @@
       "badges": [
         "Python",
         "scikit-learn",
+        "PyTorch",
         "NLTK",
         "TF-IDF",
-        "LinearSVC",
+        "Logistic Regression",
         "Random Forest",
+        "LinearSVC",
         "Cross-validation",
         "Threshold tuning",
         "SHAP",
-        "OpenCV",
-        "PyTorch"
+        "NetworkX"
       ]
     },
     {
@@ -679,44 +705,74 @@
         "Reciprocal rank fusion",
         "llama.cpp",
         "GGUF",
+        "Ollama",
         "Gemini",
         "Groq"
+      ]
+    },
+    {
+      "title": "Speech, vision & simulation",
+      "badges": [
+        "Piper / Kokoro TTS",
+        "faster-whisper",
+        "ONNX Runtime",
+        "Tesseract OCR",
+        "OpenCV",
+        "RANSAC",
+        "SUMO / TraCI"
       ]
     },
     {
       "title": "Backend",
       "badges": [
         "FastAPI",
+        "Django REST",
+        "Flask",
+        "NestJS",
         "SQLAlchemy",
+        "Prisma",
         "REST APIs",
-        "Server-sent events",
-        "Django",
-        "Flask"
+        "WebSocket / Socket.IO",
+        "Server-sent events"
       ]
     },
     {
       "title": "Data",
       "badges": [
         "SQL",
-        "NumPy",
-        "Pandas",
         "PostgreSQL",
+        "PostGIS",
         "SQLite",
-        "Redis"
+        "Redis",
+        "Alembic",
+        "Pandas",
+        "NumPy"
       ]
     },
     {
-      "title": "Frontend / Desktop",
+      "title": "Frontend",
       "badges": [
         "React",
+        "Next.js",
         "TypeScript",
         "JavaScript",
-        "Tauri",
-        "Rust",
-        "Streamlit",
         "Vite",
+        "Tailwind CSS",
+        "Recharts",
+        "Streamlit",
         "HTML",
         "CSS"
+      ]
+    },
+    {
+      "title": "Mobile & desktop",
+      "badges": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Room",
+        "Tauri",
+        "Rust",
+        "Java Swing"
       ]
     },
     {
@@ -725,7 +781,10 @@
         "Docker",
         "Linux",
         "Git",
-        "GitHub"
+        "GitHub Actions",
+        "pytest",
+        "Firebase Auth",
+        "GCP"
       ]
     }
   ],

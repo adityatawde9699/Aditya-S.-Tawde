@@ -9,20 +9,31 @@ import {
 } from './projectData.js';
 
 export const CONTENT_VERSION = 1;
+export const PROJECT_CATEGORIES = [
+  ['GENERATIVE_AI', 'Generative AI'],
+  ['MACHINE_LEARNING', 'Machine learning'],
+  ['COMPUTER_VISION', 'Computer vision & geospatial'],
+  ['AI_RESEARCH', 'AI research & simulation'],
+  ['FULL_STACK', 'Full-stack apps'],
+  ['MOBILE_DESKTOP', 'Mobile & desktop'],
+  ['GAMES_FRONTEND', 'Games & interactive frontends'],
+];
+const CATEGORY_IDS = PROJECT_CATEGORIES.map(([id]) => id);
+export const categoryLabel = id => PROJECT_CATEGORIES.find(([value]) => value === id)?.[1] || 'Full-stack apps';
 export const DIAGRAM_TYPES = ['runtime', 'classification', 'finance', 'planner', 'lunar', 'map', 'support', 'reader'];
 
 export function bundledContent() {
   return {
     version: CONTENT_VERSION,
     featured: FEATURED_PROJECTS.map(p => ({
-      id: p.id, title: p.title, subtitle: p.subtitle, categoryDisplay: p.categoryDisplay, status: p.status,
+      id: p.id, category: p.category, title: p.title, subtitle: p.subtitle, categoryDisplay: p.categoryDisplay, status: p.status,
       problem: p.problem, system: p.system, built: p.built, techStack: [...p.techStack], notes: [...p.notes],
       flow: [...p.flow], detail: p.detail, visual: p.visual, seoDescription: p.seoDescription,
       githubLink: p.githubLink || null, liveLink: p.liveLink || null,
       caseStudy: { challenge: '', approach: '', implementation: '', boundaries: '', ...p.caseStudy },
     })),
     archive: ARCHIVE_PROJECTS.map(p => ({
-      id: p.id, title: p.title, purpose: p.purpose, techStack: [...p.techStack],
+      id: p.id, category: p.category, title: p.title, purpose: p.purpose, techStack: [...p.techStack],
       githubLink: p.githubLink || null, liveLink: p.liveLink || null, sourceNote: p.sourceNote || '',
     })),
     skills: SKILLS_DATA.map(g => ({ title: g.title, badges: [...g.badges] })),
@@ -37,13 +48,14 @@ export function bundledContent() {
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 const link = value => (typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null);
+const category = value => (CATEGORY_IDS.includes(value) ? value : 'FULL_STACK');
 const records = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 
 /** Validate untrusted content (API or snapshot). Returns null when unusable. */
 export function normalizeContent(raw) {
   if (!raw || typeof raw !== 'object' || raw.version !== CONTENT_VERSION || !Array.isArray(raw.featured)) return null;
   const featured = records(raw.featured).filter(p => text(p.id) && text(p.title)).map(p => ({
-    id: p.id, title: p.title, subtitle: text(p.subtitle), categoryDisplay: text(p.categoryDisplay), status: text(p.status),
+    id: p.id, category: category(p.category), title: p.title, subtitle: text(p.subtitle), categoryDisplay: text(p.categoryDisplay), status: text(p.status),
     problem: text(p.problem), system: text(p.system), built: text(p.built),
     techStack: list(p.techStack), notes: list(p.notes), flow: list(p.flow),
     detail: text(p.detail), visual: DIAGRAM_TYPES.includes(p.visual) ? p.visual : 'runtime',
@@ -60,7 +72,7 @@ export function normalizeContent(raw) {
     version: CONTENT_VERSION,
     featured,
     archive: records(raw.archive).filter(p => text(p.id) && text(p.title)).map(p => ({
-      id: p.id, title: p.title, purpose: text(p.purpose), techStack: list(p.techStack),
+      id: p.id, category: category(p.category), title: p.title, purpose: text(p.purpose), techStack: list(p.techStack),
       githubLink: link(p.githubLink), liveLink: link(p.liveLink), sourceNote: text(p.sourceNote),
     })),
     skills: records(raw.skills).filter(g => text(g.title)).map(g => ({ title: g.title, badges: list(g.badges) })),

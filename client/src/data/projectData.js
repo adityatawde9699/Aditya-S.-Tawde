@@ -5,7 +5,7 @@ const github = (repo) => `https://github.com/adityatawde9699/${repo}`;
 const projectOrder = ['amadeus-ai', 'sonara', 'fake-review-system', 'indus', 'ledger', 'cognate', 'lunamatch', 'climax', 'neurox'];
 export const FEATURED_PROJECTS = [
   {
-    id: 'sonara', seoDescription: 'Sonara: a local document-to-speech desktop reader built with Tauri, Rust, React and Python, with Piper and Kokoro voices, OCR and cited hybrid retrieval. By Aditya S. Tawde.', title: 'Sonara', subtitle: 'Local document-to-speech reader with read-along highlighting', categoryDisplay: 'Speech / local AI desktop',
+    id: 'sonara', category: 'GENERATIVE_AI', seoDescription: 'Sonara: a local document-to-speech desktop reader built with Tauri, Rust, React and Python, with Piper and Kokoro voices, OCR and cited hybrid retrieval. By Aditya S. Tawde.', title: 'Sonara', subtitle: 'Local document-to-speech reader with read-along highlighting', categoryDisplay: 'Speech / local AI desktop',
     problem: 'Long documents are tiring to read on screen, and most text-to-speech tools either send the text to a cloud service or read it literally, stumbling over references, units and numbers.',
     system: 'A Tauri 2 and Rust desktop shell supervises Python workers that extract PDF, EPUB, Word, Markdown and text files (with Tesseract OCR for scanned pages), plan a spoken version of the text, and synthesize it with local Piper or Kokoro voices, one passage at a time.',
     built: 'Desktop reader with read-along highlighting, a narration planner that keeps source offsets, a library with saved positions, an optional assistant that cites passages, and install-checked Linux and macOS releases.',
@@ -22,7 +22,7 @@ export const FEATURED_PROJECTS = [
     detail: 'Narration is planned locally · documents and audio stay on the device unless a remote assistant is configured', visual: 'reader',
   },
   {
-    id: 'amadeus-ai', seoDescription: 'Amadeus AI: a LangGraph assistant with hybrid BM25/dense retrieval, SQLite checkpoints, local/cloud LLM routing and permission-gated tools. By Aditya S. Tawde.', title: 'Amadeus AI', subtitle: 'Local-first AI assistant with LangGraph and hybrid retrieval', categoryDisplay: 'Generative AI / RAG',
+    id: 'amadeus-ai', category: 'GENERATIVE_AI', seoDescription: 'Amadeus AI: a LangGraph assistant with hybrid BM25/dense retrieval, SQLite checkpoints, local/cloud LLM routing and permission-gated tools. By Aditya S. Tawde.', title: 'Amadeus AI', subtitle: 'Local-first AI assistant with LangGraph and hybrid retrieval', categoryDisplay: 'Generative AI / RAG',
     problem: 'An assistant needs more than a chat window: it needs tools, durable state, and boundaries around what it can execute.',
     system: 'LangGraph coordinates planning and tool execution across FastAPI, Telegram, and CLI transports. It can run local GGUF models or configured provider fallbacks, with SQLite graph checkpoints, persistent memory, and tool-permission checks.',
     built: 'Headless agent runtime, provider routing, plugin tools, permission and approval controls, and persistent episodic and semantic memory.',
@@ -39,7 +39,7 @@ export const FEATURED_PROJECTS = [
     detail: 'SQLite checkpointing · hybrid workspace retrieval · configurable local/cloud providers', visual: 'runtime',
   },
   {
-    id: 'fake-review-system', seoDescription: 'Fake Review Detection: TF-IDF and LinearSVC NLP pipeline with 94.75% recorded accuracy on 1,142 held-out reviews and a Streamlit interface. By Aditya S. Tawde.', title: 'Fake Review Detection', subtitle: 'NLP review classification with TF-IDF and LinearSVC', categoryDisplay: 'Machine learning / NLP',
+    id: 'fake-review-system', category: 'MACHINE_LEARNING', seoDescription: 'Fake Review Detection: TF-IDF and LinearSVC NLP pipeline with 94.75% recorded accuracy on 1,142 held-out reviews and a Streamlit interface. By Aditya S. Tawde.', title: 'Fake Review Detection', subtitle: 'NLP review classification with TF-IDF and LinearSVC', categoryDisplay: 'Machine learning / NLP',
     problem: 'Hotel and app reviews need a reproducible baseline for distinguishing fake from genuine text.',
     system: 'An NLTK cleaning and TF-IDF pipeline compares Logistic Regression and LinearSVC using five-fold cross-validation. A stratified held-out set measures classification quality before refitting.',
     built: 'Data preparation, classifier and vectorizer artifacts, held-out evaluation, and a Streamlit interface for review classification.',
@@ -56,7 +56,7 @@ export const FEATURED_PROJECTS = [
     detail: 'Recorded held-out results · mixed hotel/app review dataset · evaluation before all-data refit', visual: 'classification',
   },
   {
-    id: 'indus', seoDescription: 'Industrial Equipment Failure Prediction: Random Forest classification on synthetic AI4I data, with 85.29% recorded failure recall. Project by Aditya S. Tawde.', title: 'Industrial Equipment Failure Prediction', subtitle: 'Imbalanced failure classification with Random Forest', categoryDisplay: 'Machine learning / tabular data',
+    id: 'indus', category: 'MACHINE_LEARNING', seoDescription: 'Industrial Equipment Failure Prediction: Random Forest classification on synthetic AI4I data, with 85.29% recorded failure recall. Project by Aditya S. Tawde.', title: 'Industrial Equipment Failure Prediction', subtitle: 'Imbalanced failure classification with Random Forest', categoryDisplay: 'Machine learning / tabular data',
     problem: 'Rare equipment failures make accuracy alone an inadequate measure of a maintenance classifier.',
     system: 'A modular pipeline engineers sensor features, removes leakage columns, handles class imbalance, and selects a decision threshold from out-of-fold training predictions.',
     built: 'Model comparisons, stratified cross-validation, threshold tuning, held-out metrics, SHAP and permutation-importance analysis, and Streamlit/Plotly presentation code.',
@@ -73,7 +73,7 @@ export const FEATURED_PROJECTS = [
     detail: 'Recorded held-out results · synthetic AI4I 2020 dataset · no real-factory deployment claim', visual: 'classification',
   },
   {
-    id: 'lunamatch', seoDescription: 'LunaMatch: a lunar-image registration prototype using OpenCV, optional learned feature matchers and RANSAC verification. Project by Aditya S. Tawde.', title: 'LunaMatch', subtitle: 'AI-assisted lunar image correspondence', categoryDisplay: 'Computer vision / geospatial',
+    id: 'lunamatch', category: 'COMPUTER_VISION', seoDescription: 'LunaMatch: a lunar-image registration prototype using OpenCV, optional learned feature matchers and RANSAC verification. Project by Aditya S. Tawde.', title: 'LunaMatch', subtitle: 'AI-assisted lunar image correspondence', categoryDisplay: 'Computer vision / geospatial',
     problem: 'Lunar images of the same terrain differ in illumination, viewpoint, scale, and sensor modality.',
     system: 'Classical and optional learned feature matchers propose correspondences across lunar products. RANSAC verifies geometry before registration; optional refinement improves alignment.',
     built: 'PDS4 and raster image ingestion, SIFT / ORB / AKAZE matching, optional learned matchers, registration exports, CLI, API, and React interface.',
@@ -90,7 +90,7 @@ export const FEATURED_PROJECTS = [
     detail: 'Independent ground-truth accuracy has not been evaluated; learned matchers require their model weights.', visual: 'lunar',
   },
   {
-    id: 'climax', seoDescription: 'ClimaX: environmental observations, spatial risk assessment and incident-response workflows built with FastAPI, Next.js, PostGIS and Redis.', title: 'ClimaX', subtitle: 'Environmental intelligence', categoryDisplay: 'Environmental / geospatial AI',
+    id: 'climax', category: 'COMPUTER_VISION', seoDescription: 'ClimaX: environmental observations, spatial risk assessment and incident-response workflows built with FastAPI, Next.js, PostGIS and Redis.', title: 'ClimaX', subtitle: 'Environmental intelligence', categoryDisplay: 'Environmental / geospatial AI',
     problem: 'Environmental observations and citizen reports need a path from detected risk to coordinated response.',
     system: 'A FastAPI domain layer combines configured sensor observations, citizen reports, risk assessments, incidents, and interventions. PostGIS stores spatial data; Redis provides best-effort prediction and hotspot caching.',
     built: 'Environmental data services, incident lifecycle, spatial APIs, authenticated REST and WebSocket interfaces, and reporting views.',
@@ -107,7 +107,7 @@ export const FEATURED_PROJECTS = [
     detail: 'The database starts empty; live environmental observations depend on configured ingestion providers.', visual: 'map',
   },
   {
-    id: 'cognate', seoDescription: 'Cognate: a Tauri, React and Rust desktop planner with deterministic scheduling, SQLite persistence and optional AI assistance. Project by Aditya S. Tawde.', title: 'Cognate', subtitle: 'Local-first intelligent planning', categoryDisplay: 'Local-first software',
+    id: 'cognate', category: 'MOBILE_DESKTOP', seoDescription: 'Cognate: a Tauri, React and Rust desktop planner with deterministic scheduling, SQLite persistence and optional AI assistance. Project by Aditya S. Tawde.', title: 'Cognate', subtitle: 'Local-first intelligent planning', categoryDisplay: 'Local-first software',
     problem: 'Manual schedules become stale when priorities, meetings, deadlines, and available time change.',
     system: 'A deterministic Rust planner assigns and reflows task time blocks. SQLite keeps work local-first; CRDT-based synchronization supports collaboration when enabled, while optional local or hosted AI advises.',
     built: 'React and Tauri planning client, deterministic scheduling, offline persistence, synchronization, and AI advisor integrations.',
@@ -124,7 +124,7 @@ export const FEATURED_PROJECTS = [
     detail: 'AI advises · the deterministic planner decides · Ollama is supported for local models', visual: 'planner',
   },
   {
-    id: 'neurox', seoDescription: 'NeuroX: an Android cognitive-support prototype with offline Room storage, FastAPI synchronization and a React caregiver dashboard. By Aditya S. Tawde.', title: 'NeuroX', subtitle: 'Voice-first cognitive support', categoryDisplay: 'Accessible / supportive software',
+    id: 'neurox', category: 'MOBILE_DESKTOP', seoDescription: 'NeuroX: an Android cognitive-support prototype with offline Room storage, FastAPI synchronization and a React caregiver dashboard. By Aditya S. Tawde.', title: 'NeuroX', subtitle: 'Voice-first cognitive support', categoryDisplay: 'Accessible / supportive software',
     problem: 'A supportive daily-activity prototype needs to work with intermittent connectivity and give caregivers appropriate visibility.',
     system: 'The Android app caches data in Room and syncs through FastAPI using role and caregiver-patient authorization. Deterministic personalization adjusts activity difficulty; WorkManager supports background synchronization.',
     built: 'Android patient app, React caregiver dashboard, offline cache, reminders, and access-controlled API backed by PostgreSQL with SQLite fallback.',
@@ -141,7 +141,7 @@ export const FEATURED_PROJECTS = [
     detail: 'Supportive engagement prototype · no diagnostic or treatment claims', visual: 'support',
   },
   {
-    id: 'ledger', seoDescription: 'Ledger: a FastAPI and React finance application with Gemini receipt extraction, rules and LLM categorization, provider fallback and streamed chat.', title: 'Ledger', subtitle: 'AI personal finance application with receipt extraction', categoryDisplay: 'AI / data-driven software',
+    id: 'ledger', category: 'FULL_STACK', seoDescription: 'Ledger: a FastAPI and React finance application with Gemini receipt extraction, rules and LLM categorization, provider fallback and streamed chat.', title: 'Ledger', subtitle: 'AI personal finance application with receipt extraction', categoryDisplay: 'AI / data-driven software',
     problem: 'Transactions, receipts, budgets, and investments are fragmented across sources and difficult to interpret together.',
     system: 'FastAPI combines bank-statement imports, Gemini receipt extraction, rule-and-LLM categorization, spending forecasts, anomaly checks, portfolio records, and an advisor that cites the transactions behind each answer. Core finance tools remain usable without an AI provider.',
     built: 'React PWA, finance APIs, receipt ingestion, multi-provider AI routing, budget and portfolio features, GST tools, and audit records.',
@@ -159,30 +159,32 @@ export const FEATURED_PROJECTS = [
   },
 ].sort((a, b) => projectOrder.indexOf(a.id) - projectOrder.indexOf(b.id));
 export const ARCHIVE_PROJECTS = [
-  { id: 'swarmguard', title: 'SwarmGuard', purpose: 'Research framework for auditing multi-agent AI safety: a provenance graph detects refusal laundering and blind task decomposition, and a pre-action policy gate can block prohibited actions. In 150 scripted control trials, enforcement cut successful violations from 40% to 0% with benign success unchanged; real-model runs failed too often to judge.', techStack: ['Python', 'NetworkX', 'SQLite', 'Ollama', 'pytest'], githubLink: github('SwarmGuard') },
-  { id: 'cardioai', title: 'CardioAI', purpose: 'Educational heart-disease classifier on the UCI Cleveland data (303 rows) with training-only cross-validation for model selection, a FastAPI service and a React dashboard. The selected Logistic Regression reached 0.967 ROC-AUC and 92.9% recall on a 61-row held-out set; it is not a diagnostic tool.', techStack: ['Python', 'scikit-learn', 'FastAPI', 'React', 'TypeScript', 'Recharts', 'Gemini / Ollama'], githubLink: github('CardioAI') },
-  { id: 'flowsyncai', title: 'FlowSync AI', purpose: 'Traffic-signal research simulator for five connected intersections, built for the Seva First Innovation Challenge 2026. It compares fixed-time, actuated, Max Pressure and an incident-aware decentralized controller on paired seeds in SUMO or a fallback simulator; no controller is claimed better yet.', techStack: ['Python', 'SUMO / TraCI', 'FastAPI', 'WebSocket', 'React', 'TypeScript', 'OpenCV'], githubLink: github('FlowSyncAI'), liveLink: 'https://flowsyncaiseva.vercel.app' },
-  { id: 'coffee-n-me', title: "Coffee’n me", purpose: 'Editorial publishing with OAuth, a rich-text writer, searchable paginated archive, and role-based admin tools.', techStack: ['Next.js 15', 'TypeScript', 'Auth.js', 'Prisma', 'Neon Postgres', 'TipTap', 'Cloudinary'], githubLink: github('Coffee-n-me'), liveLink: 'https://coffee-n-me.vercel.app' },
-  { id: 'arth-neeti-game', title: 'Arth-Neeti', purpose: 'A turn-based first-year-of-work simulation teaching financial literacy through income, expenses, investment choices, and contextual AI advice.', techStack: ['React', 'Vite', 'Django REST', 'Firebase Auth', 'Gemini', 'SQLite'], githubLink: github('arth-neeti-game') },
-  { id: 'amadeus-chat', title: 'Amadeus-chat', purpose: 'Deterministic-first, one-shot CLI for tasks, BM25L knowledge-note search, Git help, web research, and system maintenance; local GGUF is optional.', techStack: ['Python 3.12', 'Rich', 'BM25L', 'Requests', 'llama.cpp (optional)'], githubLink: github('Amadeus-chat') },
-  { id: 'system-32-inter-view-ai', title: 'InterView AI', purpose: 'Resume- and job-description-based interview practice with Gemini answer feedback, local transcription and speech playback; browser microphone capture is not implemented.', techStack: ['Python', 'FastAPI', 'Gemini', 'faster-whisper', 'pyttsx3', 'pypdf', 'JavaScript'], githubLink: github('System-32-Inter-View-AI') },
-  { id: 'librarypro', title: 'LibraryPro', purpose: 'Java desktop library operations for catalog, members, issue and return workflows, overdue fines, audit history, and deduplicated CSV/XLSX imports.', techStack: ['Java 11+', 'Swing', 'SQLite', 'FlatLaf', 'CSV / XLSX'], githubLink: github('LibraryPro') },
-  { id: 'nexusarena', title: 'NexusArena', purpose: 'Frontend gaming and tournament prototype with DOM interactions, animation, and countdown logic.', techStack: ['HTML', 'JavaScript'], githubLink: github('NexusArena') },
-  { id: 'crystalreadymades.com', title: 'CrystalReadymades', purpose: 'Fashion and décor catalog with account endpoints and a Django REST backend.', techStack: ['React', 'TypeScript', 'Django REST'], githubLink: github('crystalreadymades.com') },
-  { id: 'nirman', title: 'NIRMAN', purpose: 'Smart India Hackathon 2026 prototype for industrial approvals: rules work out which approvals a project needs and in what order, documents are checked against the project profile, and an explainable point-based risk score supports an officer’s decision. A demonstration with no government connections.', techStack: ['Next.js', 'TypeScript', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'Docker'], githubLink: github('Nirman') },
-  { id: 'ai-quest', title: 'AI QR Quest', purpose: 'Platform for a three-round campus QR treasure hunt: team logins, QR scanning, quizzes, rolling batches, a live leaderboard and organizer controls. A local load test served 1,000 simultaneous team sessions without errors.', techStack: ['Python', 'Flask', 'Flask-SocketIO', 'PostgreSQL', 'Alembic', 'JavaScript'], githubLink: github('ai_quest') },
-  { id: 'home', title: 'Home services marketplace', purpose: 'NestJS backend for a local-services marketplace: bookings, provider records, Razorpay payments with webhook handling, Firebase sign-in and role checks. The client apps in its README are not in the repository yet.', techStack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Firebase Auth', 'Razorpay', 'Socket.io'], githubLink: github('home') },
-  { id: 'interactive-portfolio-website', title: 'Interactive portfolio', purpose: 'An earlier portfolio built around a scroll-driven canvas image sequence, with image preloading and smooth scrolling.', techStack: ['React', 'TypeScript', 'GSAP', 'Lenis', 'Tailwind CSS', 'Vite'], githubLink: github('interactive-portfolio-website'), liveLink: 'https://adityatawde.netlify.app/' },
-  { id: 'admission-system', title: 'Admission system', purpose: 'Flask admission form with Razorpay payment links and Telegram notifications for administrators, built with a collaborator.', techStack: ['Python', 'Flask', 'Razorpay', 'Telegram Bot API', 'HTML', 'CSS'], githubLink: github('admission-system') },
-  { id: 'queuebite', title: 'QueueBite', purpose: 'Canteen-ordering prototype with order models and registration/profile endpoints.', techStack: ['Django REST'], githubLink: github('QueueBite') },
+  { id: 'swarmguard', category: 'AI_RESEARCH', title: 'SwarmGuard', purpose: 'Research framework for auditing multi-agent AI safety: a provenance graph detects refusal laundering and blind task decomposition, and a pre-action policy gate can block prohibited actions. In 150 scripted control trials, enforcement cut successful violations from 40% to 0% with benign success unchanged; real-model runs failed too often to judge.', techStack: ['Python', 'NetworkX', 'SQLite', 'Ollama', 'pytest'], githubLink: github('SwarmGuard') },
+  { id: 'cardioai', category: 'MACHINE_LEARNING', title: 'CardioAI', purpose: 'Educational heart-disease classifier on the UCI Cleveland data (303 rows) with training-only cross-validation for model selection, a FastAPI service and a React dashboard. The selected Logistic Regression reached 0.967 ROC-AUC and 92.9% recall on a 61-row held-out set; it is not a diagnostic tool.', techStack: ['Python', 'scikit-learn', 'FastAPI', 'React', 'TypeScript', 'Recharts', 'Gemini / Ollama'], githubLink: github('CardioAI') },
+  { id: 'flowsyncai', category: 'AI_RESEARCH', title: 'FlowSync AI', purpose: 'Traffic-signal research simulator for five connected intersections, built for the Seva First Innovation Challenge 2026. It compares fixed-time, actuated, Max Pressure and an incident-aware decentralized controller on paired seeds in SUMO or a fallback simulator; no controller is claimed better yet.', techStack: ['Python', 'SUMO / TraCI', 'FastAPI', 'WebSocket', 'React', 'TypeScript', 'OpenCV'], githubLink: github('FlowSyncAI'), liveLink: 'https://flowsyncaiseva.vercel.app' },
+  { id: 'coffee-n-me', category: 'FULL_STACK', title: "Coffee’n me", purpose: 'Editorial publishing with OAuth, a rich-text writer, searchable paginated archive, and role-based admin tools.', techStack: ['Next.js 15', 'TypeScript', 'Auth.js', 'Prisma', 'Neon Postgres', 'TipTap', 'Cloudinary'], githubLink: github('Coffee-n-me'), liveLink: 'https://coffee-n-me.vercel.app' },
+  { id: 'arth-neeti-game', category: 'GAMES_FRONTEND', title: 'Arth-Neeti', purpose: 'A turn-based first-year-of-work simulation teaching financial literacy through income, expenses, investment choices, and contextual AI advice.', techStack: ['React', 'Vite', 'Django REST', 'Firebase Auth', 'Gemini', 'SQLite'], githubLink: github('arth-neeti-game') },
+  { id: 'amadeus-chat', category: 'GENERATIVE_AI', title: 'Amadeus-chat', purpose: 'Deterministic-first, one-shot CLI for tasks, BM25L knowledge-note search, Git help, web research, and system maintenance; local GGUF is optional.', techStack: ['Python 3.12', 'Rich', 'BM25L', 'Requests', 'llama.cpp (optional)'], githubLink: github('Amadeus-chat') },
+  { id: 'system-32-inter-view-ai', category: 'GENERATIVE_AI', title: 'InterView AI', purpose: 'Resume- and job-description-based interview practice with Gemini answer feedback, local transcription and speech playback; browser microphone capture is not implemented.', techStack: ['Python', 'FastAPI', 'Gemini', 'faster-whisper', 'pyttsx3', 'pypdf', 'JavaScript'], githubLink: github('System-32-Inter-View-AI') },
+  { id: 'librarypro', category: 'MOBILE_DESKTOP', title: 'LibraryPro', purpose: 'Java desktop library operations for catalog, members, issue and return workflows, overdue fines, audit history, and deduplicated CSV/XLSX imports.', techStack: ['Java 11+', 'Swing', 'SQLite', 'FlatLaf', 'CSV / XLSX'], githubLink: github('LibraryPro') },
+  { id: 'nexusarena', category: 'GAMES_FRONTEND', title: 'NexusArena', purpose: 'Frontend gaming and tournament prototype with DOM interactions, animation, and countdown logic.', techStack: ['HTML', 'JavaScript'], githubLink: github('NexusArena') },
+  { id: 'crystalreadymades.com', category: 'FULL_STACK', title: 'CrystalReadymades', purpose: 'Fashion and décor catalog with account endpoints and a Django REST backend.', techStack: ['React', 'TypeScript', 'Django REST'], githubLink: github('crystalreadymades.com') },
+  { id: 'nirman', category: 'FULL_STACK', title: 'NIRMAN', purpose: 'Smart India Hackathon 2026 prototype for industrial approvals: rules work out which approvals a project needs and in what order, documents are checked against the project profile, and an explainable point-based risk score supports an officer’s decision. A demonstration with no government connections.', techStack: ['Next.js', 'TypeScript', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'Docker'], githubLink: github('Nirman') },
+  { id: 'ai-quest', category: 'FULL_STACK', title: 'AI QR Quest', purpose: 'Platform for a three-round campus QR treasure hunt: team logins, QR scanning, quizzes, rolling batches, a live leaderboard and organizer controls. A local load test served 1,000 simultaneous team sessions without errors.', techStack: ['Python', 'Flask', 'Flask-SocketIO', 'PostgreSQL', 'Alembic', 'JavaScript'], githubLink: github('ai_quest') },
+  { id: 'home', category: 'FULL_STACK', title: 'Home services marketplace', purpose: 'NestJS backend for a local-services marketplace: bookings, provider records, Razorpay payments with webhook handling, Firebase sign-in and role checks. The client apps in its README are not in the repository yet.', techStack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Firebase Auth', 'Razorpay', 'Socket.io'], githubLink: github('home') },
+  { id: 'interactive-portfolio-website', category: 'GAMES_FRONTEND', title: 'Interactive portfolio', purpose: 'An earlier portfolio built around a scroll-driven canvas image sequence, with image preloading and smooth scrolling.', techStack: ['React', 'TypeScript', 'GSAP', 'Lenis', 'Tailwind CSS', 'Vite'], githubLink: github('interactive-portfolio-website'), liveLink: 'https://adityatawde.netlify.app/' },
+  { id: 'admission-system', category: 'FULL_STACK', title: 'Admission system', purpose: 'Flask admission form with Razorpay payment links and Telegram notifications for administrators, built with a collaborator.', techStack: ['Python', 'Flask', 'Razorpay', 'Telegram Bot API', 'HTML', 'CSS'], githubLink: github('admission-system') },
+  { id: 'queuebite', category: 'FULL_STACK', title: 'QueueBite', purpose: 'Canteen-ordering prototype with order models and registration/profile endpoints.', techStack: ['Django REST'], githubLink: github('QueueBite') },
 ];
 export const SKILLS_DATA = [
-  { title: 'AI / ML', badges: ['Python', 'scikit-learn', 'NLTK', 'TF-IDF', 'LinearSVC', 'Random Forest', 'Cross-validation', 'Threshold tuning', 'SHAP', 'OpenCV', 'PyTorch'] },
-  { title: 'LLM / GenAI', badges: ['LangGraph', 'RAG', 'BM25', 'Dense retrieval', 'Reciprocal rank fusion', 'llama.cpp', 'GGUF', 'Gemini', 'Groq'] },
-  { title: 'Backend', badges: ['FastAPI', 'SQLAlchemy', 'REST APIs', 'Server-sent events', 'Django', 'Flask'] },
-  { title: 'Data', badges: ['SQL', 'NumPy', 'Pandas', 'PostgreSQL', 'SQLite', 'Redis'] },
-  { title: 'Frontend / Desktop', badges: ['React', 'TypeScript', 'JavaScript', 'Tauri', 'Rust', 'Streamlit', 'Vite', 'HTML', 'CSS'] },
-  { title: 'Infrastructure', badges: ['Docker', 'Linux', 'Git', 'GitHub'] },
+  { title: 'AI / ML', badges: ['Python', 'scikit-learn', 'PyTorch', 'NLTK', 'TF-IDF', 'Logistic Regression', 'Random Forest', 'LinearSVC', 'Cross-validation', 'Threshold tuning', 'SHAP', 'NetworkX'] },
+  { title: 'LLM / GenAI', badges: ['LangGraph', 'RAG', 'BM25', 'Dense retrieval', 'Reciprocal rank fusion', 'llama.cpp', 'GGUF', 'Ollama', 'Gemini', 'Groq'] },
+  { title: 'Speech, vision & simulation', badges: ['Piper / Kokoro TTS', 'faster-whisper', 'ONNX Runtime', 'Tesseract OCR', 'OpenCV', 'RANSAC', 'SUMO / TraCI'] },
+  { title: 'Backend', badges: ['FastAPI', 'Django REST', 'Flask', 'NestJS', 'SQLAlchemy', 'Prisma', 'REST APIs', 'WebSocket / Socket.IO', 'Server-sent events'] },
+  { title: 'Data', badges: ['SQL', 'PostgreSQL', 'PostGIS', 'SQLite', 'Redis', 'Alembic', 'Pandas', 'NumPy'] },
+  { title: 'Frontend', badges: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Vite', 'Tailwind CSS', 'Recharts', 'Streamlit', 'HTML', 'CSS'] },
+  { title: 'Mobile & desktop', badges: ['Kotlin', 'Jetpack Compose', 'Room', 'Tauri', 'Rust', 'Java Swing'] },
+  { title: 'Infrastructure', badges: ['Docker', 'Linux', 'Git', 'GitHub Actions', 'pytest', 'Firebase Auth', 'GCP'] },
 ];
 export const PROFESSIONAL_CERTIFICATION = {
   name: 'IBM Generative AI Engineering Professional Certificate',

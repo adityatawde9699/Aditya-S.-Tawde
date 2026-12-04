@@ -6,6 +6,7 @@ export default function Header() {
   const [active, setActive] = useState('');
   const toggle = useRef(null);
   const nav = useRef(null);
+  const meter = useRef(null);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -25,6 +26,24 @@ export default function Header() {
     window.addEventListener('resize', resize);
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', close); window.removeEventListener('resize', resize); };
   }, [open]);
+  // Reading meter: the line grows with the page and the avatar rides its tip.
+  useEffect(() => {
+    const el = meter.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.setProperty('--progress', progress.toFixed(4));
+      el.style.setProperty('--x', `${Math.round((el.clientWidth - 32) * progress)}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
+  }, []);
   // Underline the nav item for the section being read.
   useEffect(() => {
     if (!window.IntersectionObserver) return;
@@ -48,12 +67,16 @@ export default function Header() {
   };
   return <header className={styles.header}>
     <div className={`container ${styles.inner}`}>
-      <a href="/#home" className={styles.brand} aria-label="Aditya S. Tawde — home"><img className={styles.mark} src="/favicon.svg" width="28" height="28" alt="" /><span className={styles.name}>Aditya S. Tawde</span></a>
+      <a href="/#home" className={styles.brand} aria-label="Aditya S. Tawde — home"><span className={styles.name}>Aditya S. Tawde</span></a>
       <button ref={toggle} className={styles.toggle} aria-expanded={open} aria-controls="lab-nav" aria-label="Main menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       <nav ref={nav} id="lab-nav" aria-label="Main navigation" className={`${styles.nav} ${open ? styles.open : ''}`}>
         {sections.map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={e => navigate(e, id)}>{label}</a>)}
       </nav>
       <span className={`eyebrow ${styles.available}`}><span className="status-dot" />Open to internships</span>
+    </div>
+    <div ref={meter} className={styles.meter} aria-hidden="true">
+      <span className={styles.meterLine} />
+      <span className={styles.rider}><img src="/images/avatar.webp" width="32" height="32" alt="" decoding="async" />{active && <i key={active} className={styles.pulse} />}</span>
     </div>
   </header>;
 }

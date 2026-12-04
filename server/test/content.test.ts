@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// These tests cover pure conversions; never open a database connection (CI has no DATABASE_URL).
+vi.mock('../src/db/client.js', () => ({ db: {} }));
 
 import { contentToRows, dateToMonthYear, monthYearToDate, rowsToContent, type SiteContent } from '../src/lib/content.js';
 

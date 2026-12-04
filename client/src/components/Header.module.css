@@ -1,13 +1,21 @@
 .header { position: sticky; top: 0; z-index: 20; height: var(--header-height); border-bottom: var(--rule); background: var(--bg-primary); }
 .inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.brand { min-height: 44px; display: flex; align-items: center; }
+.brand { min-height: 44px; display: flex; align-items: center; gap: .75rem; }
+.mark { display: block; width: 28px; height: 28px; }
 .name { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.005em; color: var(--text-strong); white-space: nowrap; }
 .nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); }
 .nav a { font-family: var(--font-sans); font-size: .875rem; font-weight: 500; letter-spacing: 0; display: flex; align-items: center; min-height: 44px; color: var(--text-secondary); }
 .nav a { position: relative; transition: color var(--transition-fast); }
 .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--transition-base) var(--ease-out); }
-.nav a:hover { color: var(--text-strong); }
-.nav a:hover::after { transform: scaleX(1); }
+.nav a:hover, .nav a[aria-current] { color: var(--text-strong); }
+.nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
+/* Reading progress: a hairline under the header, driven by the page scroll. */
+@keyframes readProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--text-primary); transform-origin: left; animation: readProgress linear both; animation-timeline: scroll(root block); }
+  }
+}
 .toggle { display: none; }
 .available { font-size: .8125rem; color: var(--text-secondary); }
 @media (max-width: 900px) {
@@ -15,5 +23,6 @@
   .toggle { display: block; background: transparent; border: 0; padding: .75rem 0 .75rem .75rem; min-height: 44px; font-family: var(--font-sans); font-size: .875rem; font-weight: 500; }
   .nav { display: none; }
   .nav.open { display: flex; position: fixed; top: var(--header-height); inset-inline: 0; height: calc(100dvh - var(--header-height)); background: var(--bg-primary); padding: 2rem var(--page-gutter); flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; }
+  .nav a::after { display: none; }
   .nav a { font-family: var(--font-sans); font-size: 2rem; text-transform: none; border-bottom: var(--rule); padding-block: 1.1rem; }
 }

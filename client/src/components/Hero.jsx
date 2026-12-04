@@ -13,7 +13,7 @@ export default function Hero() {
     </div>
     <div className={styles.layout}>
       <div className={styles.identity}>
-        <h1 id="hero-heading" className={styles.name}>Aditya S. <span>Tawde</span></h1>
+        <h1 id="hero-heading" className={styles.name}><span className={styles.line}><span>Aditya S.</span></span> <span className={styles.line}><span>Tawde</span></span></h1>
         <p className={styles.copy}>I’m a B.Tech AI &amp; Data Science student at JNEC, MGM University. I build LLM applications, retrieval-augmented generation systems, and supervised machine-learning projects with working interfaces.</p>
         <div className={styles.actions}>
           <a href="#projects" className="button">View my work</a>

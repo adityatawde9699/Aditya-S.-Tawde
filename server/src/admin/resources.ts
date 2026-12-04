@@ -6,7 +6,7 @@ import {
   projects,
   skills,
 } from '../db/schema.js';
-import { PROJECT_CATEGORIES } from '../lib/categories.js';
+import { CATEGORY_LABELS, PROJECT_CATEGORIES } from '../lib/categories.js';
 
 /**
  * Declarative descriptors that drive the generic CMS CRUD UI. Each field maps
@@ -32,6 +32,7 @@ export type Field = {
   type: FieldType;
   required?: boolean;
   options?: string[];
+  optionLabels?: Record<string, string>; // shown instead of the stored value
   help?: string;
 };
 
@@ -56,8 +57,8 @@ export const RESOURCES: Record<string, Resource> = {
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'slug', label: 'URL id', type: 'slug', required: true, help: 'Lowercase words joined by hyphens, e.g. amadeus-ai. Case studies live at /systems/<URL id>.' },
-      { key: 'category', label: 'Category', type: 'select', required: true, options: [...PROJECT_CATEGORIES], help: 'Groups the project in the archive filters: Generative AI, Machine learning, Computer vision & geospatial, AI research & simulation, Full-stack apps, Mobile & desktop, Games & interactive frontends.' },
-      { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'], help: 'Drafts are hidden from the site.' },
+      { key: 'category', label: 'Category', type: 'select', required: true, options: [...PROJECT_CATEGORIES], optionLabels: CATEGORY_LABELS, help: 'Groups the project in the archive filters.' },
+      { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'], optionLabels: { PUBLISHED: 'Published', DRAFT: 'Draft' }, help: 'Drafts are hidden from the site.' },
       { key: 'isFeatured', label: 'Case study (shown under Selected systems)', type: 'boolean', help: 'Off: listed in the archive only.' },
       { key: 'order', label: 'Order', type: 'number', help: 'Lower numbers come first.' },
       { key: 'description', label: 'Summary', type: 'textarea', required: true, help: 'One sentence. Archive rows show this; case studies use the subtitle below.' },

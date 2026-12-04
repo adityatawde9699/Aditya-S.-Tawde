@@ -1,5 +1,5 @@
 {
-  "name": "Aditya S. Tawde \u2014 AI & Data Science Student",
+  "name": "Aditya S. Tawde — AI & Data Science Student",
   "short_name": "Aditya Tawde",
   "description": "Generative AI, RAG, NLP and supervised machine-learning projects by Aditya S. Tawde, B.Tech student at JNEC, MGM University.",
   "lang": "en-IN",
@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#080808",
-  "theme_color": "#080808",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -28,7 +28,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-maskable-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"

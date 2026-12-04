@@ -5,7 +5,14 @@
 @keyframes extend { from { transform: scaleX(.08); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes point { from { opacity: 0; } to { opacity: 1; } }
 .reveal { animation: enter var(--transition-reveal) var(--ease-out) both; }
+@keyframes maskRise { from { clip-path: inset(0 0 100% 0); transform: translateY(.35em); } to { clip-path: inset(0 0 -.2em 0); transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
+  /* Section and case-study headings set like type being pulled up into place. */
+  .section-heading[data-motion-state="entered"] h2 { animation: maskRise 850ms cubic-bezier(.16, 1, .3, 1) both; }
+  .section-heading[data-motion-state="entered"] p { animation: fadeIn 700ms var(--ease-out) 250ms both; }
+  [data-motion][data-motion-state="entered"] > h3 { animation: maskRise 850ms cubic-bezier(.16, 1, .3, 1) both; }
+  [data-motion][data-motion-state="entered"] > :not(h3) { animation: fadeIn 700ms var(--ease-out) both; animation-delay: 200ms; }
   .button > span, .text-link > span { transition: transform var(--transition-base) var(--ease-out); }
   .button:is(:hover, :focus-visible) > span, .text-link:is(:hover, :focus-visible) > span { transform: translate(3px, -2px); }
 }

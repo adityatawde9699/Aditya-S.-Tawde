@@ -7,7 +7,7 @@
 .flow { width: min(100%, 420px); padding: 0; margin: 0 auto; list-style: none; }
 .flow li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 0 .65rem; }
 .flowNumber { font-size: .75rem; color: #A0A0A0; }
-.flowNode, .flowActive { display: grid; place-items: center; min-height: 32px; padding: .35rem .5rem; border: 1px solid #303030; font-size: .75rem; line-height: 1.45; text-align: center; color: #CFCFCF; }
+.flowNode, .flowActive { position: relative; display: grid; place-items: center; min-height: 32px; padding: .35rem .5rem; border: 1px solid #303030; font-size: .75rem; line-height: 1.45; text-align: center; color: #CFCFCF; }
 .flowActive { color: #FFFFFF; border-color: #A0A0A0; background: #222222; }
 .flowArrow { grid-column: 2; text-align: center; font-size: .75rem; line-height: 1.5; color: #A0A0A0; }
 .lunar { width: 100%; }
@@ -46,10 +46,28 @@
 .spoken dt { color: #A0A0A0; }
 .spoken dd { margin: 0; color: #E8E8E8; font-family: var(--font-mono); }
 .finance { width: 100%; padding: 0; margin: 0; list-style: none; }
-.finance li { display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; gap: .5rem; min-height: 54px; border-bottom: 1px solid #303030; font-size: .75rem; }
+.finance li { position: relative; display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; gap: .5rem; min-height: 54px; border-bottom: 1px solid #303030; font-size: .75rem; }
 .finance li:first-child { border-top: 1px solid #303030; }
 .finance strong { font-weight: 400; color: #E8E8E8; }
 .finance li > span:last-child { text-align: right; color: #A0A0A0; }
 .compact .canvas { min-height: 220px; }
 @media (max-width: 640px) { .canvas { min-height: 250px; padding: 1rem; } .lunarFrames { height: 180px; gap: .35rem; } .lunarFrames span { top: .25rem; left: .25rem; font-size: .75rem; } .planner { grid-template-columns: 1fr; } .planner .flow { padding-right: 0; padding-bottom: 1rem; border-right: 0; border-bottom: 1px solid #303030; } .pipeline { display: grid; grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: no-preference) { .figure:global([data-motion-state="entered"]) .flow li, .figure:global([data-motion-state="entered"]) .finance li, .figure:global([data-motion-state="entered"]) .mapNode { animation: var(--motion-enter) var(--transition-reveal) var(--ease-out) both; animation-delay: calc(var(--motion-order, 0) * var(--motion-stagger)); } .figure:global([data-motion-state="entered"]) .lunarFrames line { stroke-dasharray: 1; animation: var(--motion-trace) var(--motion-diagram) var(--ease-out) both; animation-delay: calc(var(--motion-order, 0) * var(--motion-stagger)); } }
+
+/* Looping figure motion: a signal walks the system flow while the figure is on screen. */
+@keyframes signal { 0%, 18%, 100% { opacity: 0; } 5% { opacity: 1; } }
+@keyframes signalArrow { 0%, 18%, 100% { color: #A0A0A0; } 6% { color: #FFFFFF; } }
+@keyframes readFirst { 0% { background-size: 0 100%; } 42%, 100% { background-size: 100% 100%; } }
+@keyframes readSecond { 0%, 42% { background-size: 0 100%; } 70%, 100% { background-size: 100% 100%; } }
+@keyframes routeFlow { to { stroke-dashoffset: -18; } }
+.flowNode::after, .flowActive::after, .finance li::after { content: ''; position: absolute; inset: -1px; border: 1px solid #FFFFFF; background: #FFFFFF0F; opacity: 0; pointer-events: none; }
+.finance li::after { border-width: 0; }
+.passage i { background-color: #5A5A5A; background-image: linear-gradient(#E8E8E8, #E8E8E8); background-repeat: no-repeat; background-size: 100% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .figure:global([data-in-view="true"]) :is(.flowNode, .flowActive)::after,
+  .figure:global([data-in-view="true"]) .finance li::after { animation: signal calc(var(--steps) * 420ms + 1400ms) linear calc(var(--motion-order, 0) * 420ms + 900ms) infinite; }
+  .figure:global([data-in-view="true"]) .flowArrow { animation: signalArrow calc(var(--steps) * 420ms + 1400ms) linear calc(var(--motion-order, 0) * 420ms + 1110ms) infinite; }
+  .figure:global([data-in-view="true"]) .passage i:first-child { animation: readFirst 3600ms linear 600ms infinite; }
+  .figure:global([data-in-view="true"]) .passage i:last-child { animation: readSecond 3600ms linear 600ms infinite; }
+  .figure:global([data-in-view="true"]) .route { animation: routeFlow 1600ms linear infinite; }
+}

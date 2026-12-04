@@ -15,6 +15,10 @@ export default function useScrollMotion() {
         observer.unobserve(target);
       });
     }, { threshold: 0.08 });
+    // Looping figure motion runs only while the figure is on screen.
+    const visibility = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => { target.dataset.inView = isIntersecting ? 'true' : 'false'; });
+    }, { threshold: 0.2 });
     // On the first pass, anything already on screen was painted by the
     // prerendered HTML: mark it complete instead of fading it in a second time.
     let initial = true;
@@ -23,6 +27,7 @@ export default function useScrollMotion() {
       root.querySelectorAll('.section-heading, [data-motion]').forEach(target => {
         if (tracked.has(target)) return;
         tracked.add(target);
+        if (target.dataset.motion === 'diagram') visibility.observe(target);
         if (!('motion' in target.dataset)) target.dataset.motion = '';
         if (preference.matches || (initial && target.getBoundingClientRect().top < viewportHeight)) target.dataset.motionState = 'complete';
         else observer.observe(target);
@@ -31,12 +36,14 @@ export default function useScrollMotion() {
       tracked.forEach(target => {
         if (root.contains(target)) return;
         observer.unobserve(target);
+        visibility.unobserve(target);
         tracked.delete(target);
       });
     };
     const respectPreference = () => {
       if (!preference.matches) return;
       observer.disconnect();
+      visibility.disconnect();
       tracked.forEach(target => { target.dataset.motionState = 'complete'; });
     };
     register();
@@ -46,6 +53,7 @@ export default function useScrollMotion() {
     preference.addEventListener('change', respectPreference);
     return () => {
       observer.disconnect();
+      visibility.disconnect();
       mutations.disconnect();
       preference.removeEventListener('change', respectPreference);
     };

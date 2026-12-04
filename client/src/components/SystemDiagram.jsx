@@ -1,7 +1,7 @@
 import styles from './SystemDiagram.module.css';
 
 function Flow({ steps, active = -1, arrows = '↓' }) {
-  return <ol className={styles.flow}>{steps.map((step, index) => <li key={step} style={{ '--motion-order': index }}>
+  return <ol className={styles.flow} style={{ '--steps': steps.length }}>{steps.map((step, index) => <li key={step} style={{ '--motion-order': index }}>
     <span className={styles.flowNumber}>{String(index + 1).padStart(2, '0')}</span>
     <span className={index === active ? styles.flowActive : styles.flowNode}>{step}</span>
     {index < steps.length - 1 && <span className={styles.flowArrow} aria-hidden="true">{arrows}</span>}
@@ -37,7 +37,7 @@ function Planner({ flow }) {
 }
 
 function Finance({ flow }) {
-  return <ol className={styles.finance}>{flow.map((step,i)=><li key={step} style={{ '--motion-order': i }}><span>{i === 0 ? '01' : '+'}</span><strong>{step}</strong><span>{String(i+1).padStart(2,'0')}</span></li>)}</ol>;
+  return <ol className={styles.finance} style={{ '--steps': flow.length }}>{flow.map((step,i)=><li key={step} style={{ '--motion-order': i }}><span>{i === 0 ? '01' : '+'}</span><strong>{step}</strong><span>{String(i+1).padStart(2,'0')}</span></li>)}</ol>;
 }
 
 function Reader({ flow }) {

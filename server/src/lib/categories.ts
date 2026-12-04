@@ -11,3 +11,13 @@ export const PROJECT_CATEGORIES = [
 
 export const toCategory = (value: string) =>
   (PROJECT_CATEGORIES as readonly string[]).includes(value) ? value : 'FULL_STACK';
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  GENERATIVE_AI: 'Generative AI',
+  MACHINE_LEARNING: 'Machine learning',
+  COMPUTER_VISION: 'Computer vision & geospatial',
+  AI_RESEARCH: 'AI research & simulation',
+  FULL_STACK: 'Full-stack apps',
+  MOBILE_DESKTOP: 'Mobile & desktop',
+  GAMES_FRONTEND: 'Games & interactive frontends',
+};

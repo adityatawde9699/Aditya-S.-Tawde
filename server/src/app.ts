@@ -58,7 +58,7 @@ app.use('/admin/*', async (c, next) => {
   await next();
   c.res.headers.set(
     'Content-Security-Policy',
-    "default-src 'none'; style-src 'unsafe-inline'; script-src-attr 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src-attr 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   );
   c.res.headers.set('Cache-Control', 'no-store');
 });

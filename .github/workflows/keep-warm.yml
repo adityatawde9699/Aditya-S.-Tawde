@@ -1,0 +1,21 @@
+name: Keep backend warm
+
+# Render's free tier sleeps after ~15 minutes idle; a cold start makes the
+# first visitor (and the contact form) wait 30s+. The plain health check keeps
+# Render awake without holding the Neon database awake (it resumes in ~1s).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping backend health
+        env:
+          HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL || 'https://portfolio-backend-jblq.onrender.com/api/health/' }}
+        run: curl --fail --silent --show-error --retry 2 --retry-delay 10 --max-time 60 "$HEALTH_URL"

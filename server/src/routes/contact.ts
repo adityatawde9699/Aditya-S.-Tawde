@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { db } from '../db/client.js';
 import { contactSubmissions } from '../db/schema.js';
 import { sendContactNotification } from '../lib/mailer.js';
+import { clientIp, createRateLimiter } from '../lib/rateLimit.js';
 import { containsHtml, sanitizeText } from '../lib/sanitize.js';
 
 /**
@@ -13,28 +14,7 @@ import { containsHtml, sanitizeText } from '../lib/sanitize.js';
  */
 const contact = new Hono();
 
-// ── In-memory per-IP rate limiter (5 requests / hour) ─────────────────────
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_HITS = 5;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_HITS) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
-}
-
-function clientIp(c: import('hono').Context): string {
-  const fwd = c.req.header('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  return c.req.header('x-real-ip') ?? 'unknown';
-}
+const limiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 5 });
 
 type ContactInput = { name?: unknown; email?: unknown; message?: unknown };
 
@@ -74,7 +54,7 @@ function validate(body: ContactInput): { errors: Record<string, string[]> } | { 
 }
 
 contact.post('/contact/', async (c) => {
-  if (rateLimited(clientIp(c))) {
+  if (limiter.hit(clientIp(c))) {
     return c.json({ detail: 'Too many requests. Please wait a moment.' }, 429);
   }
 

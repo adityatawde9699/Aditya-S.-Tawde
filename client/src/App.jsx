@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -21,7 +21,9 @@ const Archive = lazy(() => import('./components/Archive'));
 const Contact = lazy(() => import('./components/Contact'));
 const SectionLoader = () => <div className="loading-container" role="status">Loading section…</div>;
 export default function App({ pathname = typeof window === 'undefined' ? '/' : window.location.pathname }) {
-  const portfolio = usePortfolioData();
+  const { data: portfolioData } = usePortfolioData();
+  // Stable context value: consumers only read `data`, so re-render only when it changes.
+  const portfolio = useMemo(() => ({ data: portfolioData }), [portfolioData]);
   const motionRoot = useScrollMotion();
   const path = pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '') || '/';
   usePageMetadata(path);

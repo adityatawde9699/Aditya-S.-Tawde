@@ -129,7 +129,7 @@ export const FEATURED_PROJECTS = [
     system: 'FastAPI combines CSV and PDF imports, receipt OCR, rule-and-LLM categorization, portfolio records, and advisor responses. Core finance tools remain usable without an AI provider.',
     built: 'React PWA, finance APIs, receipt ingestion, multi-provider AI routing, budget and portfolio features, GST tools, and audit records.',
     techStack: ['React', 'Vite', 'Python', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'SQLite', 'LLMs', 'OCR', 'PWA'],
-    status: 'Iterating', githubLink: github('Leger'), liveLink: 'https://ledger-beta-two.vercel.app/',
+    status: 'Iterating', githubLink: github('Ledger'), liveLink: 'https://ledger-beta-two.vercel.app/',
     flow: ['Transactions', 'Receipt OCR', 'AI categorization', 'Investments', 'Insights'],
     notes: ['CSV / PDF import', 'Gemini receipt OCR', 'Rules + LLM categorization', 'GST export + audit log'],
     caseStudy: {

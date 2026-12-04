@@ -1,4 +1,3 @@
-import { Github, Instagram, Linkedin, Twitter } from 'lucide-react';
 
 /**
  * Social links — configurable via environment variables.
@@ -8,22 +7,18 @@ export const SOCIAL_LINKS = [
   {
     name: 'LinkedIn',
     href: import.meta.env.VITE_SOCIAL_LINKEDIN || 'https://www.linkedin.com/in/aditya-s-tawde',
-    icon: Linkedin,
   },
   {
     name: 'GitHub',
     href: import.meta.env.VITE_SOCIAL_GITHUB || 'https://github.com/adityatawde9699',
-    icon: Github,
   },
   {
     name: 'Instagram',
     href: import.meta.env.VITE_SOCIAL_INSTAGRAM || 'https://www.instagram.com/adityasuniltawde',
-    icon: Instagram,
   },
   {
     name: 'Twitter',
     href: import.meta.env.VITE_SOCIAL_TWITTER || '#',
-    icon: Twitter,
   },
 ].filter(link => link.href && link.href !== '#');
 

@@ -10,7 +10,6 @@ const BASE_URL = API_URL || 'http://127.0.0.1:8000/api';
 const api = axios.create({
     baseURL: BASE_URL,
     timeout: 15000, // 15 second timeout
-    withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -55,7 +54,7 @@ api.interceptors.response.use(
 
         // Check if we should retry (only for network errors or 5xx)
         const shouldRetry =
-            config.method === 'get' && config.__retryCount < MAX_RETRIES &&
+            config.method === 'get' && !config.__noRetry && config.__retryCount < MAX_RETRIES &&
             (error.code === 'ECONNABORTED' ||
                 error.code === 'ERR_NETWORK' ||
                 (error.response && error.response.status >= 500));
@@ -94,6 +93,9 @@ api.interceptors.response.use(
 // Error Message Helper
 // ============================================
 function getErrorMessage(error) {
+    if (error.code === 'ECONNABORTED' && error.config?.method === 'post') {
+        return 'The server is taking too long to respond. Your message may still arrive — if you don’t hear back, please email me directly.';
+    }
     if (error.code === 'ECONNABORTED') {
         return 'Request timed out. Please check your connection.';
     }
@@ -207,9 +209,20 @@ export const getEducation = section((all) => all.education);
 export const getExperience = section((all) => all.experience);
 export const getPortfolio = () => loadPortfolio().then(data => ({ data }));
 
-// Contact endpoint (direct POST — not part of the aggregated read payload)
+// Wake a sleeping free-tier backend (and its database) before the visitor
+// needs it. Fire-and-forget; runs at most once per page load.
+let warmedUp = false;
+export function warmUp() {
+    if (!API_URL || warmedUp) return;
+    warmedUp = true;
+    api.get('/health/', { timeout: 60000, __noRetry: true }).catch(() => { warmedUp = false; });
+}
+
+// Contact endpoint (direct POST — not part of the aggregated read payload).
+// A cold start on the backend can take 30s+, so allow a longer timeout.
+export const CONTACT_TIMEOUT_MS = 45000;
 export const sendContact = (data) => API_URL
-    ? api.post('/contact/', data)
+    ? api.post('/contact/', data, { timeout: CONTACT_TIMEOUT_MS })
     : Promise.reject({ message: 'The contact form is currently unavailable. Please email me directly.' });
 
 // Export the configured axios instance

@@ -5,15 +5,17 @@ import type { FC, PropsWithChildren } from 'hono/jsx';
 import { db } from '../db/client.js';
 import { projectTechStacks, techStacks } from '../db/schema.js';
 import {
+  checkCredentials,
   clearAdminCookie,
   getAdminClaims,
   issueAdminCookie,
+  loginLimiter,
   requireAdmin,
-  verifyPassword,
 } from '../lib/auth.js';
+import { clientIp } from '../lib/rateLimit.js';
 import { cacheClear } from '../lib/cache.js';
 import { adminUsers, contactSubmissions } from '../db/schema.js';
-import { coerceField, RESOURCES, type Field, type Resource } from './resources.js';
+import { coerceField, FieldError, RESOURCES, type Field, type Resource } from './resources.js';
 
 /**
  * Server-rendered CMS (hono/jsx). Replaces the Django Unfold admin with a
@@ -73,7 +75,9 @@ const Layout: FC<PropsWithChildren<{ title: string; active?: string; username?: 
         <span class="brand">⚙️ Portfolio CMS</span>
         <span>
           {props.username ? <span class="pill">{props.username}</span> : null}{' '}
-          <a href="/admin/logout">Logout</a>
+          <form method="post" action="/admin/logout" style="display:inline">
+            <button class="btn secondary" type="submit">Logout</button>
+          </form>
         </span>
       </header>
       <div class="layout">
@@ -131,7 +135,7 @@ function resourceOr404(c: any, slug: string): Resource | null {
   return r;
 }
 
-async function buildValues(r: Resource, form: Record<string, any>): Promise<Record<string, unknown>> {
+function buildValues(r: Resource, form: Record<string, any>): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   for (const field of r.fields) {
     const raw = form[field.key];
@@ -151,6 +155,25 @@ async function syncTechStack(projectId: number, selected: string[]): Promise<voi
   }
 }
 
+function parseId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function invalidInput(c: any, r: Resource, err: FieldError) {
+  return c.html(
+    <Layout title={r.label} active={r.slug}>
+      <h1>Could not save</h1>
+      <p class="error" role="alert">{err.message}</p>
+      <p>Use your browser's Back button to fix the value without losing your edits.</p>
+      <p>
+        <a class="btn secondary" href={`/admin/${r.slug}`}>Back to {r.label}</a>
+      </p>
+    </Layout>,
+    400,
+  );
+}
+
 // ── Auth pages ───────────────────────────────────────────────────────────────
 cms.get('/login', async (c) => {
   if (await getAdminClaims(c)) return c.redirect('/admin');
@@ -167,14 +190,18 @@ cms.get('/login', async (c) => {
         <div class="login-wrap">
           <form class="card stack" method="post" action="/admin/login">
             <h1>Portfolio CMS</h1>
-            <label>Username</label>
-            <input type="text" name="username" autofocus />
-            <label>Password</label>
-            <input type="text" style="-webkit-text-security:disc" name="password" />
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" autocomplete="username" required autofocus />
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required />
             <div style="margin-top:18px">
               <button class="btn" type="submit">Sign in</button>
             </div>
-            {error ? <div class="error">Invalid credentials.</div> : null}
+            {error === 'rate' ? (
+              <div class="error" role="alert">Too many attempts. Try again in 15 minutes.</div>
+            ) : error ? (
+              <div class="error" role="alert">Invalid credentials.</div>
+            ) : null}
           </form>
         </div>
       </body>
@@ -183,22 +210,26 @@ cms.get('/login', async (c) => {
 });
 
 cms.post('/login', async (c) => {
+  const ip = clientIp(c);
+  if (loginLimiter.hit(ip)) return c.redirect('/admin/login?error=rate');
   const form = await c.req.parseBody();
   const username = String(form.username ?? '');
   const password = String(form.password ?? '');
-  const [user] = await db
+  const [found] = await db
     .select()
     .from(adminUsers)
     .where(eq(adminUsers.username, username))
     .limit(1);
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+  const user = await checkCredentials(found, password);
+  if (!user) {
     return c.redirect('/admin/login?error=1');
   }
+  loginLimiter.reset(ip);
   await issueAdminCookie(c, user);
   return c.redirect('/admin');
 });
 
-cms.get('/logout', async (c) => {
+cms.post('/logout', async (c) => {
   clearAdminCookie(c);
   return c.redirect('/admin/login');
 });
@@ -304,7 +335,8 @@ cms.get('/:slug/new', async (c) => {
 cms.get('/:slug/:id/edit', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
-  const id = Number(c.req.param('id'));
+  const id = parseId(c.req.param('id'));
+  if (id === null) return c.text('Not found', 404);
   const claims = await getAdminClaims(c);
   const [row] = await db.select().from(r.table).where(eq(r.table.id, id)).limit(1);
   if (!row) return c.text('Not found', 404);
@@ -367,7 +399,13 @@ cms.post('/:slug', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
   const form = await c.req.parseBody({ all: true });
-  const values = await buildValues(r, form);
+  let values: Record<string, unknown>;
+  try {
+    values = buildValues(r, form);
+  } catch (err) {
+    if (err instanceof FieldError) return invalidInput(c, r, err);
+    throw err;
+  }
   const inserted = (await db.insert(r.table).values(values).returning()) as any[];
   const created = inserted[0];
   if (r.hasTechStack) {
@@ -381,9 +419,16 @@ cms.post('/:slug', async (c) => {
 cms.post('/:slug/:id', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
-  const id = Number(c.req.param('id'));
+  const id = parseId(c.req.param('id'));
+  if (id === null) return c.text('Not found', 404);
   const form = await c.req.parseBody({ all: true });
-  const values = await buildValues(r, form);
+  let values: Record<string, unknown>;
+  try {
+    values = buildValues(r, form);
+  } catch (err) {
+    if (err instanceof FieldError) return invalidInput(c, r, err);
+    throw err;
+  }
   await db.update(r.table).set(values).where(eq(r.table.id, id));
   if (r.hasTechStack) {
     await syncTechStack(id, toArray(form.tech_stack));
@@ -396,7 +441,8 @@ cms.post('/:slug/:id', async (c) => {
 cms.post('/:slug/:id/delete', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
-  const id = Number(c.req.param('id'));
+  const id = parseId(c.req.param('id'));
+  if (id === null) return c.text('Not found', 404);
   await db.delete(r.table).where(eq(r.table.id, id));
   cacheClear();
   return c.redirect(`/admin/${r.slug}`);

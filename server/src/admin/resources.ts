@@ -165,22 +165,61 @@ export const RESOURCES: Record<string, Resource> = {
   },
 };
 
-/** Coerce a raw form value to the typed value for its field. */
+/** Raised when a submitted CMS value is invalid; rendered as a 400. */
+export class FieldError extends Error {
+  constructor(public field: Field, message: string) {
+    super(`${field.label}: ${message}`);
+    this.name = 'FieldError';
+  }
+}
+
+const SAFE_URL_RE = /^(https?:\/\/|mailto:|\/(?!\/))/i;
+
+/**
+ * Coerce and validate a raw form value to the typed value for its field.
+ * Throws FieldError instead of letting bad input reach the database.
+ */
 export function coerceField(field: Field, raw: string | undefined): unknown {
+  const value = (raw ?? '').trim();
+  if (field.required && field.type !== 'boolean' && value === '') {
+    throw new FieldError(field, 'is required.');
+  }
   switch (field.type) {
     case 'boolean':
       return raw === 'on' || raw === 'true';
-    case 'number':
-      return raw ? Number(raw) : 0;
-    case 'json':
-      return raw ? JSON.parse(raw) : [];
-    case 'date':
-      return raw ? raw : null;
+    case 'number': {
+      if (value === '') return 0;
+      const n = Number(value);
+      if (!Number.isFinite(n)) throw new FieldError(field, 'must be a number.');
+      return n;
+    }
+    case 'json': {
+      if (value === '') return [];
+      try {
+        return JSON.parse(value);
+      } catch {
+        throw new FieldError(field, 'is not valid JSON.');
+      }
+    }
+    case 'date': {
+      if (value === '') return null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+        throw new FieldError(field, 'must be a date (YYYY-MM-DD).');
+      }
+      return value;
+    }
     case 'url':
+      if (value !== '' && !SAFE_URL_RE.test(value)) {
+        throw new FieldError(field, 'must start with http://, https://, mailto: or /.');
+      }
+      return value;
+    case 'select':
+      if (value !== '' && field.options && !field.options.includes(value)) {
+        throw new FieldError(field, `must be one of ${field.options.join(', ')}.`);
+      }
+      return value;
     case 'text':
     case 'textarea':
-    case 'select':
-      return raw ?? '';
     default:
       return raw ?? '';
   }

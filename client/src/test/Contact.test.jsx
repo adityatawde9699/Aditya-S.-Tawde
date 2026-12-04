@@ -4,9 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sendContactMock = vi.fn();
+const warmUpMock = vi.fn();
 
 vi.mock('../services/api', () => ({
   sendContact: (...args) => sendContactMock(...args),
+  warmUp: (...args) => warmUpMock(...args),
 }));
 
 import Contact from '../components/Contact';
@@ -41,6 +43,7 @@ const submitForm = async (form) => {
 
 beforeEach(() => {
   sendContactMock.mockReset();
+  warmUpMock.mockReset();
 
   class MockIntersectionObserver {
     constructor(callback) {
@@ -128,5 +131,31 @@ describe('Contact component', () => {
       message: 'This is a valid portfolio message.',
     }));
     expect(container.textContent).toContain('Message sent successfully!');
+  });
+
+  it('wakes the backend when the form comes into view', async () => {
+    await act(async () => { root.render(<Contact />); });
+    expect(warmUpMock).toHaveBeenCalled();
+  });
+
+  it('tells the visitor when a slow server is waking up', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolve;
+      sendContactMock.mockReturnValue(new Promise(r => { resolve = r; }));
+      await act(async () => { root.render(<Contact />); });
+      await changeValue(container.querySelector('#contact-name'), 'Aditya');
+      await changeValue(container.querySelector('#contact-email'), 'aditya@example.com');
+      await changeValue(container.querySelector('#contact-message'), 'This is a valid portfolio message.');
+      await submitForm(container.querySelector('form'));
+      expect(container.textContent).not.toContain('waking up');
+      await act(async () => { vi.advanceTimersByTime(5000); });
+      expect(container.textContent).toContain('waking up');
+      await act(async () => { resolve({ data: { message: 'Message sent successfully!' } }); });
+      expect(container.textContent).not.toContain('waking up');
+      expect(container.textContent).toContain('Message sent successfully!');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

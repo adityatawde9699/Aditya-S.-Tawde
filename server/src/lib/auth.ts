@@ -4,6 +4,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { sign, verify } from 'hono/jwt';
 
 import { config } from '../config.js';
+import { createRateLimiter } from './rateLimit.js';
 
 /**
  * JWT-cookie auth, replacing Django's session-based admin auth.
@@ -28,6 +29,22 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
   return bcrypt.compare(plain, hash);
 }
 
+// Hash of a random value, compared against when the username is unknown so a
+// failed lookup takes as long as a wrong password (no username enumeration).
+const DUMMY_HASH = bcrypt.hashSync(`dummy-${Math.random()}`, 10);
+
+/** Constant-work credential check. Returns the user only when both match. */
+export async function checkCredentials<U extends { passwordHash: string }>(
+  user: U | undefined,
+  password: string,
+): Promise<U | null> {
+  const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  return user && ok ? user : null;
+}
+
+/** Shared limiter for both login endpoints: 10 attempts / 15 min / IP. */
+export const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+
 export async function issueAdminCookie(
   c: Context,
   user: { id: number; username: string },
@@ -37,7 +54,9 @@ export async function issueAdminCookie(
   setCookie(c, COOKIE_NAME, token, {
     httpOnly: true,
     secure: config.isProd,
-    sameSite: config.isProd ? 'None' : 'Lax',
+    // The CMS is served from the backend's own origin, so the cookie never
+    // needs to travel cross-site. Strict blocks CSRF from other websites.
+    sameSite: 'Strict',
     path: '/',
     maxAge: TOKEN_TTL_SECONDS,
   });

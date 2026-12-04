@@ -23,19 +23,24 @@ import {
 const portfolio = new Hono();
 
 const TTL = config.cacheTtlSeconds;
+const PROJECT_CATEGORIES = new Set(['WEB', 'MOBILE', 'AI_ML', 'DATA', 'DESKTOP', 'OTHER']);
 
 // ETag for conditional requests; Cache-Control for browser/CDN caching.
 portfolio.use('*', etag());
 portfolio.use('*', async (c, next) => {
   await next();
   if (c.req.method === 'GET' && c.res.ok) {
-    c.res.headers.set('Cache-Control', `public, max-age=${TTL}`);
+    // Short browser/CDN freshness so CMS edits show within a minute; the
+    // in-memory cache (TTL) still shields the database.
+    c.res.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
   }
 });
 
 portfolio.get('/projects/', async (c) => {
   const featured = c.req.query('featured')?.toLowerCase() === 'true';
-  const category = c.req.query('category') ?? undefined;
+  const rawCategory = c.req.query('category')?.toUpperCase();
+  if (rawCategory && !PROJECT_CATEGORIES.has(rawCategory)) return c.json([]);
+  const category = rawCategory || undefined;
   const key = `projects:${featured ? 'featured' : 'all'}:${category ?? ''}`;
   const data = await cached(key, TTL, () => getProjects({ featured, category }));
   return c.json(data);

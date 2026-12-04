@@ -15,14 +15,19 @@ export default function useScrollMotion() {
         observer.unobserve(target);
       });
     }, { threshold: 0.08 });
+    // On the first pass, anything already on screen was painted by the
+    // prerendered HTML: mark it complete instead of fading it in a second time.
+    let initial = true;
     const register = () => {
+      const viewportHeight = window.innerHeight || 0;
       root.querySelectorAll('.section-heading, [data-motion]').forEach(target => {
         if (tracked.has(target)) return;
         tracked.add(target);
-        target.dataset.motion = '';
-        if (preference.matches) target.dataset.motionState = 'complete';
+        if (!('motion' in target.dataset)) target.dataset.motion = '';
+        if (preference.matches || (initial && target.getBoundingClientRect().top < viewportHeight)) target.dataset.motionState = 'complete';
         else observer.observe(target);
       });
+      initial = false;
       tracked.forEach(target => {
         if (root.contains(target)) return;
         observer.unobserve(target);

@@ -4,7 +4,7 @@ import { usePortfolio } from '../hooks/usePortfolio';
 import styles from './ArchivePage.module.css';
 
 const filters = ['All', 'AI / ML', 'Software', 'Data'];
-const aiTerms = /ai|llm|python|pytorch|scikit|whisper|gemini|vision|rag|ocr|geospatial/i;
+const aiTerms = /\b(ai|ml|llms?|python|pytorch|scikit(-learn)?|whisper|gemini|vision|rag|ocr|geospatial|langgraph|langchain|machine learning|deep learning|nlp)\b/i;
 const dataTerms = /data|pandas|postgres|sqlite|prisma|plotly|prediction|finance/i;
 const category = project => aiTerms.test([project.purpose, ...project.techStack].join(' ')) ? 'AI / ML' : dataTerms.test([project.purpose, ...project.techStack].join(' ')) ? 'Data' : 'Software';
 

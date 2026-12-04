@@ -4,7 +4,7 @@
   --bg-primary: #080808; --bg-secondary: #101010; --bg-tertiary: #171717;
   --surface-solid: #222222; --surface-hover: #303030;
   --text-primary: #E8E8E8; --text-strong: #FFFFFF;
-  --text-secondary: #A0A0A0; --text-muted: #A0A0A0; --text-faint: #707070;
+  --text-secondary: #A0A0A0; --text-muted: #A0A0A0; --text-faint: #8A8A8A;
   --border-color: #303030; --border-strong: #4A4A4A; --focus-color: #FFFFFF;
   --font-sans: 'Inter', Arial, sans-serif;
   --font-display: var(--font-sans);

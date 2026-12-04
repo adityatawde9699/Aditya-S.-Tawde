@@ -12,11 +12,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '20.19'
           cache: 'npm'
           cache-dependency-path: server/package-lock.json
       - run: cd server && npm ci
       - run: cd server && npm run build
+      - run: cd server && npm test
 
   frontend-tests:
     runs-on: ubuntu-latest
@@ -24,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '20.19'
           cache: 'npm'
           cache-dependency-path: client/package-lock.json
       - run: cd client && npm ci

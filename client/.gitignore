@@ -47,3 +47,6 @@ Thumbs.db
 # Cache & Misc
 .cache/
 .turbo/
+
+# CMS content snapshot (written at build time)
+src/data/content.generated.json

@@ -6,7 +6,6 @@
 @keyframes point { from { opacity: 0; } to { opacity: 1; } }
 .reveal { animation: enter var(--transition-reveal) var(--ease-out) both; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion-state="entered"]:not([data-motion="diagram"]) { animation: enter var(--transition-reveal) var(--ease-out) both; }
   .button > span, .text-link > span { transition: transform var(--transition-base) var(--ease-out); }
   .button:is(:hover, :focus-visible) > span, .text-link:is(:hover, :focus-visible) > span { transform: translate(3px, -2px); }
 }

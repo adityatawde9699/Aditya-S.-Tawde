@@ -12,7 +12,6 @@ vi.mock('../components/Skills', () => ({ default: () => <div>Skills</div> }));
 vi.mock('../components/Engineering', () => ({ default: () => <div>Engineering</div> }));
 vi.mock('../components/CurrentWork', () => ({ default: () => <div>CurrentWork</div> }));
 vi.mock('../components/Footer', () => ({ default: () => <div>Footer</div> }));
-vi.mock('../components/Backdrop', () => ({ default: () => <div>Backdrop</div> }));
 vi.mock('../components/ErrorBoundary', () => ({ default: ({ children }) => <>{children}</> }));
 // Lazy-loaded sections
 vi.mock('../components/Projects', () => ({ default: () => <div>Projects</div> }));

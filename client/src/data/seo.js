@@ -1,4 +1,7 @@
-import { FEATURED_PROJECTS, ARCHIVE_PROJECTS, CERTIFICATIONS, PROFESSIONAL_CERTIFICATION } from './projectData';
+import { INITIAL_CONTENT } from './content';
+
+const { featured: FEATURED_PROJECTS, archive: ARCHIVE_PROJECTS, certifications: CERTIFICATIONS, professionalCertification } = INITIAL_CONTENT;
+const PROFESSIONAL = professionalCertification ? [professionalCertification] : [];
 
 export const SITE_URL = 'https://adityastawde.vercel.app';
 export const HOME_TITLE = 'Aditya S. Tawde | AI & Data Science Student Portfolio';
@@ -37,10 +40,10 @@ export function pageStructuredData(path) {
       sameAs: ['https://github.com/adityatawde9699', 'https://www.linkedin.com/in/aditya-s-tawde'],
       affiliation: { '@type': 'CollegeOrUniversity', name: 'MGM’s Jawaharlal Nehru Engineering College (JNEC), MGM University' },
       knowsAbout: ['Generative AI', 'Machine Learning', 'Natural Language Processing', 'Retrieval-Augmented Generation', 'Python', 'LangGraph', 'scikit-learn', 'FastAPI', 'React'],
-      hasCredential: [PROFESSIONAL_CERTIFICATION, ...CERTIFICATIONS].map(certificate => ({
+      hasCredential: [...PROFESSIONAL, ...CERTIFICATIONS].map(certificate => ({
         '@type': 'EducationalOccupationalCredential', name: certificate.name,
         credentialCategory: certificate.courses ? 'Professional Certificate' : 'Course Certificate',
-        recognizedBy: { '@type': 'Organization', name: certificate.issuer.split(' / ')[0] },
+        recognizedBy: { '@type': 'Organization', name: (certificate.issuer || 'Unknown').split(' / ')[0] },
       })),
     },
     { '@type': 'WebSite', '@id': websiteId, url: `${SITE_URL}/`, name: 'Aditya S. Tawde Portfolio', inLanguage: 'en-IN', publisher: { '@id': personId } },

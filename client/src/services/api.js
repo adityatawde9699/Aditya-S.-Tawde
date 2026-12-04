@@ -149,65 +149,18 @@ function getErrorMessage(error) {
 }
 
 // ============================================
-// Aggregated portfolio loader (request coalescing)
+// Site content
 // ============================================
-// On page load every section calls its own getter. Instead of firing ~7
-// separate requests at a (possibly sleeping) free-tier backend, they all share
-// a SINGLE `/portfolio/all/` request via the in-flight promise below. The
-// result is briefly cached so a burst of getter calls collapses into one
-// network round-trip. Components keep the verified catalog visible if a read
-// fails; failed promises are cleared so the next read can recover.
-
-const PORTFOLIO_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-let portfolioPromise = null;
-let portfolioFetchedAt = 0;
-
-function loadPortfolio() {
-    // Curated content works without a configured backend. Never contact a
-    // visitor's localhost from a production build or retry contact mutations.
-    if (!API_URL) return Promise.resolve({ projects: [], featuredProjects: [], skills: [], techStack: [], certifications: [], education: [], experience: [], projectVisibility: {} });
-    const now = Date.now();
-    if (portfolioPromise && now - portfolioFetchedAt < PORTFOLIO_CACHE_TTL) {
-        return portfolioPromise;
-    }
-    portfolioFetchedAt = now;
-    portfolioPromise = api
-        .get('/portfolio/all/')
+// The page renders from the build-time snapshot first; this fetch only
+// refreshes it with live CMS edits. One request, shared by every caller.
+let contentPromise = null;
+export function getContent() {
+    if (!API_URL) return Promise.reject(new Error('No API configured'));
+    contentPromise ??= api.get('/portfolio/content/')
         .then((response) => response.data)
-        .catch((error) => {
-            // Reset so a transient failure doesn't poison the cache.
-            portfolioPromise = null;
-            throw error;
-        });
-    return portfolioPromise;
+        .catch((error) => { contentPromise = null; throw error; });
+    return contentPromise;
 }
-
-// Resolve a single section from the aggregated payload, shaped as an
-// axios-like `{ data }` so callers/components stay unchanged.
-const section = (pick) => () => loadPortfolio().then((all) => ({ data: pick(all) }));
-
-// ============================================
-// API Methods
-// ============================================
-
-// Portfolio endpoints — all served from one aggregated `/portfolio/all/` call.
-export const getProjects = (params = {}) =>
-    loadPortfolio().then((all) => {
-        let projects = params.featured === 'true' || params.featured === true
-            ? all.featuredProjects
-            : all.projects;
-        if (params.category) {
-            projects = projects.filter((p) => p.category === String(params.category).toUpperCase());
-        }
-        return { data: projects };
-    });
-export const getFeaturedProjects = () => section((all) => all.featuredProjects)();
-export const getSkills = section((all) => all.skills);
-export const getTechStack = section((all) => all.techStack);
-export const getCertifications = section((all) => all.certifications);
-export const getEducation = section((all) => all.education);
-export const getExperience = section((all) => all.experience);
-export const getPortfolio = () => loadPortfolio().then(data => ({ data }));
 
 // Wake a sleeping free-tier backend (and its database) before the visitor
 // needs it. Fire-and-forget; runs at most once per page load.

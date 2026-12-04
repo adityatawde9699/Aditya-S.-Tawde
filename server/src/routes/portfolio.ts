@@ -3,6 +3,7 @@ import { etag } from 'hono/etag';
 
 import { config } from '../config.js';
 import { cached } from '../lib/cache.js';
+import { getContent } from '../lib/content.js';
 import {
   getCertifications,
   getEducation,
@@ -63,6 +64,9 @@ portfolio.get('/certifications/', async (c) =>
 portfolio.get('/experience/', async (c) =>
   c.json(await cached('experience', TTL, getExperiences)),
 );
+
+/** Everything the site renders, in the site's own shape (see lib/content.ts). */
+portfolio.get('/content/', async (c) => c.json(await cached('content', TTL, getContent)));
 
 /**
  * Aggregated endpoint — every section in a single response so the client only

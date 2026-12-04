@@ -103,6 +103,9 @@ const FieldInput: FC<{ field: Field; value: unknown }> = ({ field, value }) => {
   if (field.type === 'textarea') {
     return <textarea name={field.key}>{String(v)}</textarea>;
   }
+  if (field.type === 'lines') {
+    return <textarea name={field.key}>{Array.isArray(v) ? v.join('\n') : String(v ?? '')}</textarea>;
+  }
   if (field.type === 'json') {
     const str = typeof v === 'string' ? v : JSON.stringify(v ?? [], null, 2);
     return <textarea name={field.key}>{str}</textarea>;
@@ -141,7 +144,7 @@ function buildValues(r: Resource, form: Record<string, any>): Record<string, unk
     const raw = form[field.key];
     values[field.key] = coerceField(field, typeof raw === 'string' ? raw : undefined);
   }
-  if (r.table === RESOURCES.experiences.table) {
+  if (r.table === RESOURCES.experiences.table || r.table === RESOURCES.projects.table) {
     values.updatedAt = new Date();
   }
   return values;
@@ -406,8 +409,13 @@ cms.post('/:slug', async (c) => {
     if (err instanceof FieldError) return invalidInput(c, r, err);
     throw err;
   }
-  const inserted = (await db.insert(r.table).values(values).returning()) as any[];
-  const created = inserted[0];
+  let created: any;
+  try {
+    [created] = (await db.insert(r.table).values(values).returning()) as any[];
+  } catch (err) {
+    if (isDuplicate(err)) return invalidInput(c, r, duplicateError(r));
+    throw err;
+  }
   if (r.hasTechStack) {
     await syncTechStack(created.id, toArray(form.tech_stack));
   }
@@ -429,7 +437,12 @@ cms.post('/:slug/:id', async (c) => {
     if (err instanceof FieldError) return invalidInput(c, r, err);
     throw err;
   }
-  await db.update(r.table).set(values).where(eq(r.table.id, id));
+  try {
+    await db.update(r.table).set(values).where(eq(r.table.id, id));
+  } catch (err) {
+    if (isDuplicate(err)) return invalidInput(c, r, duplicateError(r));
+    throw err;
+  }
   if (r.hasTechStack) {
     await syncTechStack(id, toArray(form.tech_stack));
   }
@@ -447,6 +460,16 @@ cms.post('/:slug/:id/delete', async (c) => {
   cacheClear();
   return c.redirect(`/admin/${r.slug}`);
 });
+
+/** Postgres unique_violation, e.g. two projects with the same URL id. */
+function isDuplicate(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } };
+  return e?.code === '23505' || e?.cause?.code === '23505';
+}
+function duplicateError(r: Resource): FieldError {
+  const field = r.fields.find((f) => f.type === 'slug') ?? r.fields[0];
+  return new FieldError(field, 'another entry already uses this value.');
+}
 
 function toArray(v: unknown): string[] {
   if (Array.isArray(v)) return v.map(String);

@@ -36,6 +36,26 @@ export const projects = pgTable('projects', {
   liveLink: text('live_link'),
   order: integer('order').notNull().default(0),
   isFeatured: boolean('is_featured').notNull().default(false),
+  // Site content (see client/src/data/contentShape.js). `slug` is the public
+  // URL id (/systems/<slug>); lists are stored in display order.
+  slug: varchar('slug', { length: 100 }).unique(),
+  subtitle: text('subtitle').notNull().default(''),
+  categoryDisplay: varchar('category_display', { length: 100 }).notNull().default(''),
+  statusLabel: varchar('status_label', { length: 40 }).notNull().default(''),
+  problem: text('problem').notNull().default(''),
+  system: text('system').notNull().default(''),
+  built: text('built').notNull().default(''),
+  techList: jsonb('tech_list').$type<string[]>().notNull().default([]),
+  notes: jsonb('notes').$type<string[]>().notNull().default([]),
+  flow: jsonb('flow').$type<string[]>().notNull().default([]),
+  detail: text('detail').notNull().default(''),
+  visual: varchar('visual', { length: 20 }).notNull().default(''),
+  seoDescription: text('seo_description').notNull().default(''),
+  caseChallenge: text('case_challenge').notNull().default(''),
+  caseApproach: text('case_approach').notNull().default(''),
+  caseImplementation: text('case_implementation').notNull().default(''),
+  caseBoundaries: text('case_boundaries').notNull().default(''),
+  sourceNote: varchar('source_note', { length: 100 }).notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -61,13 +81,15 @@ export const education = pgTable('education', {
   startDate: date('start_date').notNull(),
   endDate: date('end_date'),
   description: text('description').notNull().default(''),
+  field: varchar('field', { length: 200 }).notNull().default(''),
+  location: varchar('location', { length: 200 }).notNull().default(''),
   order: integer('order').notNull().default(0),
 });
 
 export const skills = pgTable('skills', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }).notNull(),
-  category: varchar('category', { length: 20 }).notNull().default('OTHER'),
+  category: varchar('category', { length: 40 }).notNull().default('OTHER'),
   order: integer('order').notNull().default(0),
 });
 
@@ -75,10 +97,14 @@ export const certifications = pgTable('certifications', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 200 }).notNull(),
   issuer: varchar('issuer', { length: 200 }).notNull(),
-  dateIssued: date('date_issued').notNull(),
+  dateIssued: date('date_issued'),
   description: text('description').notNull().default(''),
   url: text('url'),
   imageUrl: text('image_url'),
+  dateLabel: varchar('date_label', { length: 40 }).notNull().default(''),
+  courses: integer('courses'),
+  isProfessional: boolean('is_professional').notNull().default(false),
+  order: integer('order').notNull().default(0),
 });
 
 export type ExperienceItem = { name: string; date: string; detail: string };
@@ -103,6 +129,16 @@ export const contactSubmissions = pgTable('contact_submissions', {
   message: text('message').notNull(),
   submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
   isRead: boolean('is_read').notNull().default(false),
+});
+
+export const currentWork = pgTable('current_work', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 200 }).notNull(),
+  focus: varchar('focus', { length: 200 }).notNull().default(''),
+  status: varchar('status', { length: 40 }).notNull().default(''),
+  projectSlug: varchar('project_slug', { length: 100 }),
+  order: integer('order').notNull().default(0),
+  isVisible: boolean('is_visible').notNull().default(true),
 });
 
 export const adminUsers = pgTable('admin_users', {

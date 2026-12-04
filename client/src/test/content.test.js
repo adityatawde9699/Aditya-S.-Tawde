@@ -1,33 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { FEATURED_PROJECTS, ARCHIVE_PROJECTS, CERTIFICATIONS, mergeProjects, additionalProjects, repositoryKey } from '../data/projectData';
+import { bundledContent, normalizeContent } from '../data/contentShape';
+import { INITIAL_CONTENT } from '../data/content';
 
-describe('portfolio content and CMS compatibility', () => {
-  it('keeps case-study architecture when an older CMS payload loads', () => {
-    const source = FEATURED_PROJECTS[0];
-    const [project] = mergeProjects([source], [{ id: 1, github_link: `${source.githubLink.toUpperCase()}.git`, description: 'Legacy copy', live_link: 'https://example.com/demo' }]);
-    expect(project.system).toBe(source.system);
-    expect(project.flow).toEqual(source.flow);
-    expect(project.liveLink).toBe('https://example.com/demo');
+describe('site content', () => {
+  it('ships the full bundled catalog as a fallback', () => {
+    const content = bundledContent();
+    expect(content.featured).toHaveLength(9);
+    expect(content.archive).toHaveLength(16);
+    expect(content.certifications).toHaveLength(18);
+    expect(INITIAL_CONTENT.featured.length).toBeGreaterThan(0);
   });
-  it('never restores a curated project explicitly hidden by the CMS', () => {
-    expect(mergeProjects(FEATURED_PROJECTS, [], { 'amadeus-ai': false })).not.toContainEqual(expect.objectContaining({ id: 'amadeus-ai' }));
-    expect(mergeProjects(ARCHIVE_PROJECTS, [], { librarypro: false })).not.toContainEqual(expect.objectContaining({ id: 'librarypro' }));
+  it('round-trips bundled content through validation unchanged', () => {
+    const content = bundledContent();
+    expect(normalizeContent(JSON.parse(JSON.stringify(content)))).toEqual(content);
   });
-  it('retains verified projects with an unavailable or older backend', () => {
-    expect(mergeProjects(FEATURED_PROJECTS)).toHaveLength(8);
-    expect(CERTIFICATIONS).toHaveLength(18);
+  it('rejects unusable payloads so the snapshot stays on screen', () => {
+    expect(normalizeContent(null)).toBeNull();
+    expect(normalizeContent({ version: 99, featured: [] })).toBeNull();
+    expect(normalizeContent({ version: 1, featured: [] })).toBeNull();
   });
-  it('adds published CMS repositories without duplicating curated records', () => {
-    const data = [
-      { id: 1, title: 'Amadeus', github_link: FEATURED_PROJECTS[0].githubLink },
-      { id: 2, title: 'Another build', github_link: 'https://github.com/example/build', description: 'New record', tech_stack: [{ name: 'Python' }] },
-      { id: 3, title: 'Draft', status: 'DRAFT', github_link: 'https://github.com/example/draft' },
-    ];
-    expect(additionalProjects(data)).toEqual([expect.objectContaining({ title: 'Another build', techStack: ['Python'] })]);
-  });
-  it('normalizes repository keys and rejects non-GitHub links', () => {
-    expect(repositoryKey('https://github.com/ADITYATAWDE9699/Cognate/')).toBe('/adityatawde9699/cognate');
-    expect(repositoryKey('not a url')).toBeNull();
-    expect(repositoryKey('https://example.com/Cognate')).toBeNull();
+  it('drops unsafe links and unknown diagram types from CMS data', () => {
+    const raw = bundledContent();
+    raw.featured[0].githubLink = 'javascript:alert(1)';
+    raw.featured[0].visual = 'unknown';
+    raw.archive[0].liveLink = 'data:text/html,x';
+    const content = normalizeContent(raw);
+    expect(content.featured[0].githubLink).toBeNull();
+    expect(content.featured[0].visual).toBe('runtime');
+    expect(content.archive[0].liveLink).toBeNull();
   });
 });

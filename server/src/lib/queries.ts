@@ -76,7 +76,7 @@ export async function getProjectVisibility() {
     'coffee-n-me': 'coffee-n-me', 'arth-neeti-game': 'arth-neeti-game',
     'amadeus-chat': 'amadeus-chat', 'system-32-inter-view-ai': 'system-32-inter-view-ai',
     'fake-review-system': 'fake-review-system', indus: 'indus', librarypro: 'librarypro',
-    datascraperviz: 'datascraperviz', nexusarena: 'nexusarena',
+    nexusarena: 'nexusarena',
     'crystalreadymades.com': 'crystalreadymades.com', queuebite: 'queuebite',
   };
   const rows = await db.select({ link: projects.githubLink, status: projects.status }).from(projects);

@@ -1,18 +1,18 @@
 /* AST_ / centralized monochrome system.
    Breakpoints: 640px compact, 900px tablet, 1200px wide. */
 :root {
-  --bg-primary: #080808; --bg-secondary: #101010; --bg-tertiary: #171717;
+  --bg-primary: #000000; --bg-secondary: #0E0E0E; --bg-tertiary: #161616;
   --surface-solid: #222222; --surface-hover: #303030;
-  --text-primary: #E8E8E8; --text-strong: #FFFFFF;
-  --text-secondary: #A0A0A0; --text-muted: #A0A0A0; --text-faint: #8A8A8A;
-  --border-color: #303030; --border-strong: #4A4A4A; --focus-color: #FFFFFF;
-  --font-sans: 'Inter', Arial, sans-serif;
+  --text-primary: #ECECEC; --text-body: #C4C4C4; --text-strong: #FFFFFF;
+  --text-secondary: #9A9A9A; --text-muted: #9A9A9A; --text-faint: #8A8A8A;
+  --border-color: #2A2A2A; --border-strong: #4A4A4A; --focus-color: #FFFFFF;
+  --font-sans: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
   --font-display: var(--font-sans);
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
   --type-hero: clamp(3.6rem, 10.4vw, 10rem);
   --type-display: clamp(2.4rem, 5.5vw, 5.5rem);
-  --type-project: clamp(2.2rem, 4vw, 4rem);
-  --type-body: 1rem; --type-meta: 0.6875rem;
+  --type-project: clamp(2.5rem, 4.4vw, 4.25rem);
+  --type-body: 1.0625rem; --type-meta: .875rem; --type-section: clamp(2rem, 3.6vw, 3.25rem);
   --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
   --space-6: 1.5rem; --space-8: 2rem; --space-12: 3rem; --space-16: 4rem; --space-24: 6rem;
   --space-section: clamp(4.5rem, 9vw, 9rem);

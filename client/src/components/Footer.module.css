@@ -1,8 +1,8 @@
 .footer { padding-bottom: 2rem; }
 .inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; border-top: var(--rule); padding-top: 1.5rem; }
-.brand { font-family: var(--font-mono); font-size: 1rem; min-height: 44px; display: flex; align-items: center; }
-.inner > span, .inner > a:last-child { font-size: .625rem; }
+.brand { font-size: 1rem; font-weight: 500; min-height: 44px; display: flex; align-items: center; }
+.inner > span, .inner > a:last-child { font-size: .75rem; }
 .links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-.links a { font-family: var(--font-mono); font-size: .625rem; text-transform: uppercase; min-height: 44px; display: flex; align-items: center; color: var(--text-secondary); }
+.links a { font-size: .9375rem; min-height: 44px; display: flex; align-items: center; color: var(--text-secondary); }
 .links a:hover { color: var(--text-primary); }
 @media (max-width: 640px) { .links { width: 100%; order: 4; gap: 1rem; } .inner > a:last-child { margin-left: auto; } }

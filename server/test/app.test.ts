@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -100,18 +102,21 @@ describe('contact', () => {
 });
 
 describe('admin auth', () => {
+  // Generated per run: no credential-like literals in the repo.
+  const testPassword = randomUUID();
+  const wrongPassword = randomUUID();
   it('logs in with the right password and sets a Strict cookie', async () => {
-    state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash('s3cret', 4) }];
-    const res = await app.request('/api/admin/login/', json({ username: 'admin', password: 's3cret' }, { 'cf-connecting-ip': freshIp() }));
+    state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash(testPassword, 4) }];
+    const res = await app.request('/api/admin/login/', json({ username: 'admin', password: testPassword }, { 'cf-connecting-ip': freshIp() }));
     expect(res.status).toBe(200);
     expect(res.headers.get('set-cookie')).toMatch(/SameSite=Strict/i);
   });
 
   it('rejects a wrong password and an unknown user the same way', async () => {
-    state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash('s3cret', 4) }];
-    const wrong = await app.request('/api/admin/login/', json({ username: 'admin', password: 'nope' }, { 'cf-connecting-ip': freshIp() }));
+    state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash(testPassword, 4) }];
+    const wrong = await app.request('/api/admin/login/', json({ username: 'admin', password: wrongPassword }, { 'cf-connecting-ip': freshIp() }));
     state.users = [];
-    const unknown = await app.request('/api/admin/login/', json({ username: 'ghost', password: 'nope' }, { 'cf-connecting-ip': freshIp() }));
+    const unknown = await app.request('/api/admin/login/', json({ username: 'ghost', password: wrongPassword }, { 'cf-connecting-ip': freshIp() }));
     expect(wrong.status).toBe(401);
     expect(unknown.status).toBe(401);
     expect(await wrong.json()).toEqual(await unknown.json());
@@ -121,7 +126,7 @@ describe('admin auth', () => {
     const ip = freshIp();
     let last = 0;
     for (let i = 0; i < 11; i++) {
-      last = (await app.request('/api/admin/login/', json({ username: 'x', password: 'y' }, { 'cf-connecting-ip': ip }))).status;
+      last = (await app.request('/api/admin/login/', json({ username: 'x', password: wrongPassword }, { 'cf-connecting-ip': ip }))).status;
     }
     expect(last).toBe(429);
   });
@@ -131,7 +136,7 @@ describe('CMS CSRF protection', () => {
   const form = (origin: string) => ({
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin, Host: 'api.example.com', 'cf-connecting-ip': freshIp() },
-    body: 'username=admin&password=x',
+    body: `username=admin&password=${encodeURIComponent(randomUUID())}`,
   });
 
   it('blocks cross-site form posts', async () => {

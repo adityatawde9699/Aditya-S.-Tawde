@@ -7,8 +7,8 @@ const principles = [
   ['Ship → measure → iterate', 'Make it work, inspect its behavior, and improve it with evidence.'],
 ];
 export default function Engineering() {
-  return <section id="about" className={`lab-section ${styles.engineering}`} aria-labelledby="engineering-heading"><SectionHeader id="engineering-heading" label="02" title="Engineering" subtitle="HOW I APPROACH THE WORK" />
-    <h3 className={styles.statement}>FROM MODEL,<br /><span>TO WORKING SOFTWARE.</span></h3>
-    <div className={styles.principles}>{principles.map(([title, copy], i) => <article key={title}><span className="mono muted">0{i + 1}</span><h4>{title}</h4><p>{copy}</p></article>)}</div>
+  return <section id="about" className={`lab-section ${styles.engineering}`} aria-labelledby="engineering-heading"><SectionHeader id="engineering-heading" title="How I work" subtitle="Four habits behind every project" />
+    <p className={styles.statement}>From a model in a notebook to software someone can use.</p>
+    <div className={styles.principles}>{principles.map(([title, copy]) => <article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div>
   </section>;
 }

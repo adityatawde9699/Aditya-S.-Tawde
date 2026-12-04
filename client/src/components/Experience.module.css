@@ -1,25 +1,27 @@
 .education { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; padding-bottom: 4rem; }
-.timeline { display: flex; gap: 1rem; align-items: center; font-family: var(--font-mono); font-size: .8rem; align-self: start; margin-top: 3rem; }
+.timeline { display: flex; gap: 1rem; align-items: center; font-family: var(--font-mono); font-size: .8125rem; align-self: start; margin-top: 3rem; }
 .timeline > div { flex: 1; height: 1px; background: var(--border-strong); position: relative; }
 .timeline i { position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-primary); }
-.degree > p:first-child { font-size: .65rem; }
-.degree h3 { margin-top: 1.5rem; font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: -.045em; line-height: 1.2; font-weight: 500; }
-.degree h3 span { color: var(--text-secondary); }
-.college { margin-top: 1.5rem; font-size: .875rem; line-height: 1.8; }
+.degree > p:first-child { font-size: .9375rem; }
+.degree h3 { margin-top: 1rem; font-size: clamp(1.75rem, 3.2vw, 2.75rem); letter-spacing: -.015em; line-height: 1.15; font-weight: 500; font-variation-settings: 'opsz' 60; }
+.degree h3 span { font-weight: 400; }
+.college { margin-top: 1.5rem; font-size: 1rem; line-height: 1.6; }
 .college span { color: var(--text-secondary); }
-.archiveHeader { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; border-top: var(--rule); margin-top: 1.5rem; }
-.archiveHeader h3, .archiveHeader > span { font-size: .65rem; }
+.archiveHeader { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 2.5rem 0 1.25rem; margin-top: 2rem; }
+.archiveHeader h3 { font-size: 1.5rem; font-weight: 500; }
+.archiveHeader > span { font-size: .9375rem; }
 .certificates { list-style: none; padding: 0; margin: 0; }
-.certificates li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 1.5rem; align-items: baseline; padding-block: 1rem; border-top: var(--rule); font-size: .875rem; }
-.certificates li > span:last-of-type { font-size: .65rem; text-align: right; }
-.courseCount { display: block; margin-top: .4rem; color: var(--text-secondary); font-size: .75rem; }
+@media (min-width: 1000px) { .certificates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; } }
+.certificates li { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: baseline; padding-block: .875rem; border-top: var(--rule); font-size: 1rem; }
+.certificates li > span:last-of-type { font-size: .875rem; text-align: right; }
+.courseCount { display: block; margin-top: .25rem; color: var(--text-secondary); font-size: .875rem; }
 .credential { padding: 1.5rem 0; border-top: var(--rule); }
-.credential > p:first-child { font-size: .65rem; }
-.credential h4 { margin-block: .75rem .5rem; font-size: 1rem; font-weight: 500; }
-.credential > p:last-child { color: var(--text-secondary); font-size: .8rem; }
+.credential > p:first-child { font-size: .9375rem; }
+.credential h4 { margin-block: .5rem .25rem; font-size: 1.25rem; font-weight: 600; }
+.credential > p:last-child { color: var(--text-secondary); font-size: .9375rem; }
 .activities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
 .activities > div { border-top: var(--rule); padding-top: 1rem; }
-.activities h4 { font-size: .875rem; margin-top: 1rem; line-height: 1.5; font-weight: 500; }
-.activities p { font-size: .8rem; margin-top: .5rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.activities h4 { font-size: 1.125rem; margin-top: .5rem; line-height: 1.35; font-weight: 600; }
+.activities p { font-size: .9375rem; margin-top: .5rem; color: var(--text-secondary); overflow-wrap: anywhere; }
 @media (max-width: 900px) { .education { gap: 3rem; } }
-@media (max-width: 640px) { .education { grid-template-columns: 1fr; gap: 2rem; } .timeline { margin-top: 0; } .certificates li { grid-template-columns: 1.5rem 1fr; gap: .2rem .75rem; } .certificates li > span:last-of-type { grid-column: 2; text-align: left; } .archiveHeader { flex-direction: column; gap: .5rem; } .activities { grid-template-columns: 1fr; gap: 1.5rem; } }
+@media (max-width: 640px) { .education { grid-template-columns: 1fr; gap: 2rem; } .timeline { margin-top: 0; } .certificates li { grid-template-columns: 1fr; gap: .25rem; } .certificates li > span:last-of-type { text-align: left; } .archiveHeader { flex-direction: column; gap: .5rem; } .activities { grid-template-columns: 1fr; gap: 1.5rem; } }

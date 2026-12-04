@@ -1,10 +1,10 @@
 import {
   certifications,
+  currentWork,
   education,
   experiences,
   projects,
   skills,
-  techStacks,
 } from '../db/schema.js';
 
 /**
@@ -21,7 +21,9 @@ export type FieldType =
   | 'select'
   | 'date'
   | 'url'
-  | 'json';
+  | 'json'
+  | 'lines' // string[] edited as one item per line
+  | 'slug';
 
 export type Field = {
   key: string; // Drizzle column property AND form field name
@@ -49,40 +51,33 @@ export const RESOURCES: Record<string, Resource> = {
     label: 'Projects',
     table: projects,
     orderBy: 'order',
-    hasTechStack: true,
-    listColumns: ['title', 'category', 'status', 'order', 'isFeatured'],
+    listColumns: ['title', 'slug', 'isFeatured', 'status', 'order'],
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
-      { key: 'description', label: 'Description', type: 'textarea', required: true },
-      { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
-      {
-        key: 'category',
-        label: 'Category',
-        type: 'select',
-        options: ['WEB', 'MOBILE', 'AI_ML', 'DATA', 'DESKTOP', 'OTHER'],
-      },
-      {
-        key: 'imageUrl',
-        label: 'Image URL',
-        type: 'url',
-        help: 'External image URL (uploads are not supported).',
-      },
-      { key: 'githubLink', label: 'GitHub Link', type: 'url' },
-      { key: 'liveLink', label: 'Live Link', type: 'url' },
-      { key: 'order', label: 'Order', type: 'number' },
-      { key: 'isFeatured', label: 'Featured', type: 'boolean' },
-    ],
-  },
-  'tech-stacks': {
-    slug: 'tech-stacks',
-    label: 'Tech Stacks',
-    table: techStacks,
-    orderBy: 'name',
-    listColumns: ['name', 'iconClass', 'isVisible'],
-    fields: [
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'iconClass', label: 'Icon Class', type: 'text' },
-      { key: 'isVisible', label: 'Visible', type: 'boolean' },
+      { key: 'slug', label: 'URL id', type: 'slug', required: true, help: 'Lowercase words joined by hyphens, e.g. amadeus-ai. Case studies live at /systems/<URL id>.' },
+      { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'], help: 'Drafts are hidden from the site.' },
+      { key: 'isFeatured', label: 'Case study (shown under Selected systems)', type: 'boolean', help: 'Off: listed in the archive only.' },
+      { key: 'order', label: 'Order', type: 'number', help: 'Lower numbers come first.' },
+      { key: 'description', label: 'Summary', type: 'textarea', required: true, help: 'One sentence. Archive rows show this; case studies use the subtitle below.' },
+      { key: 'techList', label: 'Tech stack', type: 'lines', help: 'One technology per line, in display order.' },
+      { key: 'githubLink', label: 'GitHub link', type: 'url' },
+      { key: 'liveLink', label: 'Live / demo link', type: 'url' },
+      { key: 'sourceNote', label: 'Note when there is no GitHub link', type: 'text', help: 'e.g. Source unavailable' },
+      { key: 'subtitle', label: 'Case study: subtitle', type: 'text' },
+      { key: 'categoryDisplay', label: 'Case study: category label', type: 'text', help: 'e.g. Generative AI / RAG' },
+      { key: 'statusLabel', label: 'Case study: development status', type: 'text', help: 'e.g. Iterating, Building, Evaluated' },
+      { key: 'problem', label: 'Case study: problem', type: 'textarea' },
+      { key: 'system', label: 'Case study: system', type: 'textarea' },
+      { key: 'built', label: 'Case study: what was built', type: 'textarea' },
+      { key: 'notes', label: 'Case study: key notes', type: 'lines', help: 'One per line.' },
+      { key: 'flow', label: 'Case study: system flow steps', type: 'lines', help: 'One step per line, in order.' },
+      { key: 'visual', label: 'Case study: diagram', type: 'select', options: ['runtime', 'classification', 'finance', 'planner', 'lunar', 'map', 'support', 'reader'] },
+      { key: 'detail', label: 'Case study: diagram caption', type: 'text' },
+      { key: 'caseChallenge', label: 'Case study page: challenge', type: 'textarea' },
+      { key: 'caseApproach', label: 'Case study page: design approach', type: 'textarea' },
+      { key: 'caseImplementation', label: 'Case study page: what I built', type: 'textarea' },
+      { key: 'caseBoundaries', label: 'Case study page: constraints & status', type: 'textarea' },
+      { key: 'seoDescription', label: 'Search engine description', type: 'textarea', help: 'About 150 characters. Used for Google and link previews.' },
     ],
   },
   skills: {
@@ -93,12 +88,7 @@ export const RESOURCES: Record<string, Resource> = {
     listColumns: ['name', 'category', 'order'],
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
-      {
-        key: 'category',
-        label: 'Category',
-        type: 'select',
-        options: ['FRONTEND', 'BACKEND', 'AI_ML', 'TOOLS', 'OTHER'],
-      },
+      { key: 'category', label: 'Group', type: 'text', required: true, help: 'The heading it appears under, e.g. AI / ML, Backend, Data. Use the exact same text for every skill in a group.' },
       { key: 'order', label: 'Order', type: 'number' },
     ],
   },
@@ -109,11 +99,12 @@ export const RESOURCES: Record<string, Resource> = {
     orderBy: 'order',
     listColumns: ['degree', 'institution', 'startDate', 'order'],
     fields: [
+      { key: 'degree', label: 'Degree', type: 'text', required: true, help: 'e.g. B.Tech' },
+      { key: 'field', label: 'Field of study', type: 'text' },
       { key: 'institution', label: 'Institution', type: 'text', required: true },
-      { key: 'degree', label: 'Degree', type: 'text', required: true },
-      { key: 'startDate', label: 'Start Date', type: 'date', required: true },
-      { key: 'endDate', label: 'End Date', type: 'date' },
-      { key: 'description', label: 'Description', type: 'textarea' },
+      { key: 'location', label: 'Location / university', type: 'text' },
+      { key: 'startDate', label: 'Start date', type: 'date', required: true, help: 'Shown as month and year.' },
+      { key: 'endDate', label: 'End date', type: 'date', help: 'Leave empty while in progress.' },
       { key: 'order', label: 'Order', type: 'number' },
     ],
   },
@@ -121,15 +112,16 @@ export const RESOURCES: Record<string, Resource> = {
     slug: 'certifications',
     label: 'Certifications',
     table: certifications,
-    orderBy: 'dateIssued',
-    listColumns: ['name', 'issuer', 'dateIssued'],
+    orderBy: 'order',
+    listColumns: ['name', 'issuer', 'isProfessional', 'order'],
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'issuer', label: 'Issuer', type: 'text', required: true },
-      { key: 'dateIssued', label: 'Date Issued', type: 'date', required: true },
-      { key: 'description', label: 'Description', type: 'textarea' },
+      { key: 'isProfessional', label: 'Headline professional certificate', type: 'boolean', help: 'Shown on its own above the list. Use for one entry only.' },
+      { key: 'dateLabel', label: 'Date', type: 'text', help: 'As shown on the site, e.g. July 2026. Optional.' },
+      { key: 'courses', label: 'Number of courses', type: 'number', help: 'For multi-course certificates; 0 to hide.' },
       { key: 'url', label: 'Verify URL', type: 'url' },
-      { key: 'imageUrl', label: 'Image URL', type: 'url' },
+      { key: 'order', label: 'Order', type: 'number' },
     ],
   },
   experiences: {
@@ -137,9 +129,9 @@ export const RESOURCES: Record<string, Resource> = {
     label: 'Experience',
     table: experiences,
     orderBy: 'order',
-    listColumns: ['title', 'category', 'order', 'isVisible'],
+    listColumns: ['title', 'order', 'isVisible'],
     fields: [
-      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'title', label: 'Title (not shown on the site)', type: 'text', required: true },
       {
         key: 'category',
         label: 'Category',
@@ -157,8 +149,23 @@ export const RESOURCES: Record<string, Resource> = {
         key: 'items',
         label: 'Items (JSON)',
         type: 'json',
-        help: '[{"name": "...", "date": "...", "detail": "..."}]',
+        help: 'Shown under Activities & milestones: [{"name": "...", "date": "02 / 2026", "detail": "..."}]',
       },
+      { key: 'order', label: 'Order', type: 'number' },
+      { key: 'isVisible', label: 'Visible', type: 'boolean' },
+    ],
+  },
+  'current-work': {
+    slug: 'current-work',
+    label: 'Currently building',
+    table: currentWork,
+    orderBy: 'order',
+    listColumns: ['name', 'focus', 'status', 'order', 'isVisible'],
+    fields: [
+      { key: 'name', label: 'Name', type: 'text', required: true },
+      { key: 'focus', label: 'Focus', type: 'text', help: 'e.g. Computer vision' },
+      { key: 'status', label: 'Status', type: 'text', help: 'e.g. Building, Learning' },
+      { key: 'projectSlug', label: 'Linked project URL id', type: 'slug', help: 'Optional; links to that case study.' },
       { key: 'order', label: 'Order', type: 'number' },
       { key: 'isVisible', label: 'Visible', type: 'boolean' },
     ],
@@ -211,6 +218,14 @@ export function coerceField(field: Field, raw: string | undefined): unknown {
     case 'url':
       if (value !== '' && !SAFE_URL_RE.test(value)) {
         throw new FieldError(field, 'must start with http://, https://, mailto: or /.');
+      }
+      return value;
+    case 'lines':
+      return (raw ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    case 'slug':
+      if (value === '') return null;
+      if (!/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/.test(value)) {
+        throw new FieldError(field, 'use lowercase letters, numbers and hyphens only.');
       }
       return value;
     case 'select':

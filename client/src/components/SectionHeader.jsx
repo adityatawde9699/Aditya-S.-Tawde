@@ -1,6 +1,6 @@
-const SectionHeader = ({ id, label, title, subtitle }) => (
+const SectionHeader = ({ id, title, subtitle }) => (
   <div className="section-heading">
-    <h2 id={id}>{label} / {title}</h2>
+    <h2 id={id}>{title}</h2>
     {subtitle && <p>{subtitle}</p>}
   </div>
 );

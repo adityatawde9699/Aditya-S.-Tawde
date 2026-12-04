@@ -28,3 +28,17 @@ describe('coerceField', () => {
     expect(() => coerceField(f(type, extra), raw)).toThrow(FieldError);
   });
 });
+
+describe('list and URL id fields', () => {
+  it('splits one item per line and drops blanks', async () => {
+    const { coerceField } = await import('../src/admin/resources.js');
+    expect(coerceField({ key: 'techList', label: 'Tech', type: 'lines' }, ' React\r\n\nVite \n')).toEqual(['React', 'Vite']);
+  });
+  it('accepts only lowercase hyphenated URL ids', async () => {
+    const { coerceField, FieldError } = await import('../src/admin/resources.js');
+    const field = { key: 'slug', label: 'URL id', type: 'slug' as const };
+    expect(coerceField(field, 'amadeus-ai')).toBe('amadeus-ai');
+    expect(coerceField(field, 'crystalreadymades.com')).toBe('crystalreadymades.com');
+    expect(() => coerceField(field, 'Bad id/')).toThrow(FieldError);
+  });
+});

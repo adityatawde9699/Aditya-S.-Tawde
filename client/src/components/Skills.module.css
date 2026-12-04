@@ -1,7 +1,8 @@
 .matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--rule); }
 .group { padding: 2rem 2rem 2rem 0; border-bottom: var(--rule); }
-.group > span { font-size: .6875rem; }
-.group ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 1.5rem 0 0; list-style: none; max-width: 32ch; }
-.group li { font-size: .9rem; color: var(--text-primary); line-height: 1.8; }
+.groupTitle { font-size: 1.125rem; font-weight: 600; }
+.group ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 1rem 0 0; list-style: none; max-width: 32ch; }
+.group li { font-size: 1rem; color: var(--text-primary); line-height: 1.8; }
 @media (max-width: 900px) { .matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .matrix { grid-template-columns: 1fr; } .group { padding: 1.5rem 0; } .group ul { max-width: none; margin-top: .9rem; } }
+@media (min-width: 901px) { .group:nth-last-child(-n+3) { border-bottom: 0; padding-bottom: 0; } }

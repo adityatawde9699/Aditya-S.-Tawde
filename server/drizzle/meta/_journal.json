@@ -8,6 +8,13 @@
       "when": 1782758058375,
       "tag": "0000_bumpy_the_initiative",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796412972955,
+      "tag": "0001_site_content",
+      "breakpoints": true
     }
   ]
 }

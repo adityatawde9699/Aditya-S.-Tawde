@@ -16,6 +16,7 @@
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
     "db:dump": "tsx src/db/dump.ts",
+    "db:import-content": "tsx src/db/import-content.ts",
     "test": "vitest run"
   },
   "dependencies": {

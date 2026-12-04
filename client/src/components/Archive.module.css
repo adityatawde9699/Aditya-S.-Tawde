@@ -1,11 +1,12 @@
 .table { border-top: var(--rule); }
-.tableHeader, .row { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 3rem; align-items: start; }
-.tableHeader { padding-block: 1rem; font-size: .625rem; }
+.tableHeader, .row { display: grid; grid-template-columns: 1fr 1.5fr 10rem; gap: 3rem; align-items: start; }
+.tableHeader { padding-block: 1rem; font-size: .75rem; }
 .row { padding-block: 1.5rem; border-top: var(--rule); }
 .row h3 { font-size: 1rem; font-weight: 500; line-height: 1.5; letter-spacing: -.02em; }
-.row p { font-size: .85rem; color: var(--text-secondary); }
-.row div > span { display: block; font-size: .625rem; margin-top: .6rem; }
-.sources { display: flex; align-items: flex-start; gap: 1rem; }
-.row a { min-height: 44px; font-size: .65rem; gap: .5rem; white-space: nowrap; }
-.sourceNote { font-size: .625rem; padding-top: .75rem; }
+.row p { font-size: .875rem; color: var(--text-secondary); }
+.row div > span { display: block; font-size: .75rem; margin-top: .6rem; }
+.sources { display: flex; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; }
+.tableHeader > span:last-child { text-align: right; }
+.row a { min-height: 44px; gap: .5rem; white-space: nowrap; }
+.sourceNote { font-size: .75rem; padding-top: .75rem; }
 @media (max-width: 640px) { .tableHeader { display: none; } .row { grid-template-columns: 1fr auto; gap: .6rem 1rem; } .row > div:not(.sources) { grid-column: 1 / -1; grid-row: 2; } .sources { grid-row: 1; grid-column: 2; } .row h3 { align-self: center; } }

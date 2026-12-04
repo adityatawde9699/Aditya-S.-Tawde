@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FEATURED_PROJECTS } from '../data/projectData';
+import { FEATURED_PROJECTS } from '../data/projectData.js';
 import ArchivePage from '../components/ArchivePage';
 import ProjectCasePage from '../components/ProjectCasePage';
 
@@ -27,8 +27,8 @@ describe('project routes', () => {
     await render(<ProjectCasePage project={FEATURED_PROJECTS[0]} />);
     expect(host.querySelector('h1').textContent).toBe('Amadeus AI');
     expect(host.textContent).toContain('Permission-gated tools');
-    expect(host.textContent).toContain('Fake Review Detection');
-    expect(host.querySelector('a[href="/systems/fake-review-system"]')).toBeTruthy();
+    expect(host.textContent).toContain('Sonara');
+    expect(host.querySelector('a[href="/systems/sonara"]')).toBeTruthy();
   });
   it('filters the archive by project name and provides a case-study route', async () => {
     await render(<ArchivePage />);
@@ -38,7 +38,7 @@ describe('project routes', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(host.textContent).toContain('LunaMatch');
-    expect(host.textContent).toContain('SHOWING 01 / 17');
+    expect(host.textContent).toContain('Showing 1 of 25 projects');
     expect(host.textContent).not.toContain('Amadeus AI');
     expect(host.querySelector('a[href="/systems/lunamatch"]')).toBeTruthy();
   });

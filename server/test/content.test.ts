@@ -1,0 +1,56 @@
+import { readFileSync } from 'node:fs';
+
+import { describe, expect, it } from 'vitest';
+
+import { contentToRows, dateToMonthYear, monthYearToDate, rowsToContent, type SiteContent } from '../src/lib/content.js';
+
+const content = JSON.parse(readFileSync(new URL('../src/db/content.json', import.meta.url), 'utf8')) as SiteContent;
+
+/** Simulate the database: apply column defaults and assign ids. */
+function asDbRows(content: SiteContent) {
+  const r = contentToRows(content);
+  let id = 0;
+  const withIds = <T extends object>(rows: T[], defaults: Record<string, unknown>) =>
+    rows.map((row) => ({ ...defaults, ...row, id: ++id })) as any[];
+  return {
+    projects: withIds(r.projectRows, {
+      status: 'PUBLISHED', category: 'OTHER', imageUrl: null, githubLink: null, liveLink: null, slug: null,
+      subtitle: '', categoryDisplay: '', statusLabel: '', problem: '', system: '', built: '', techList: [], notes: [], flow: [],
+      detail: '', visual: '', seoDescription: '', caseChallenge: '', caseApproach: '', caseImplementation: '', caseBoundaries: '', sourceNote: '',
+    }),
+    certifications: withIds(r.certificationRows, { dateIssued: null, description: '', url: null, imageUrl: null, dateLabel: '', courses: null }),
+    skills: withIds(r.skillRows, {}),
+    experiences: withIds(r.experienceRows, {}),
+    education: withIds(r.educationRows, { description: '', endDate: null }),
+    currentWork: withIds(r.currentWorkRows, {}),
+  };
+}
+
+describe('site content mapping', () => {
+  it('round-trips the bundled content through database rows unchanged', () => {
+    expect(rowsToContent(asDbRows(content))).toEqual(content);
+  });
+
+  it('hides drafts and keeps case studies separate from the archive', () => {
+    const rows = asDbRows(content);
+    rows.projects[0].status = 'DRAFT';
+    const out = rowsToContent(rows);
+    expect(out.featured.map((p) => p.id)).not.toContain(content.featured[0].id);
+    expect(out.featured).toHaveLength(content.featured.length - 1);
+    expect(out.archive).toHaveLength(content.archive.length);
+  });
+
+  it('orders projects and groups skills by their CMS order', () => {
+    const rows = asDbRows(content);
+    rows.projects[1].order = -1;
+    expect(rowsToContent(rows).featured[0].id).toBe(content.featured[1].id);
+    expect(rowsToContent(rows).skills.map((g) => g.title)).toEqual(content.skills.map((g) => g.title));
+  });
+
+  it('converts month labels and dates both ways', () => {
+    expect(monthYearToDate('June 2024')).toBe('2024-06-01');
+    expect(monthYearToDate('')).toBeNull();
+    expect(dateToMonthYear('2024-06-01')).toBe('June 2024');
+    expect(dateToMonthYear(null)).toBe('');
+  });
+});

@@ -1,23 +1,20 @@
-.prompt { font-size: .65rem; margin-bottom: 1.5rem; }
-.title { position: relative; font-size: clamp(4rem, 10vw, 10rem); font-weight: 500; letter-spacing: -.075em; line-height: .95; }
-.title > span:not(.arrow) { color: var(--text-faint); }
-.arrow { position: absolute; right: 3%; top: 0; font-size: clamp(5rem, 12vw, 12rem); font-weight: 400; }
-.links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 3rem; }
+.links { display: flex; flex-wrap: wrap; gap: .75rem; }
 .links a { min-width: 150px; }
-.contactGrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; margin-top: 5rem; padding-top: 2.5rem; border-top: var(--rule); }
-.note > span { font-size: .65rem; }
-.note > p { margin-top: 1.5rem; font-size: 1.5rem; line-height: 1.6; letter-spacing: -.025em; }
-.note > a { margin-top: 2rem; font-size: .65rem; overflow-wrap: anywhere; }
+.contactGrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; margin-top: 3rem; padding-top: 3rem; border-top: var(--rule); }
+.note > span { display: block; margin-top: 1.5rem; }
+.note > p { font-size: 1.25rem; line-height: 1.5; max-width: 26ch; }
+.email { display: inline-block; margin-top: 1.25rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 500; letter-spacing: -.01em; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; transition: border-color var(--transition-fast); }
+.email:hover { border-color: var(--text-primary); }
 .form { min-width: 0; display: grid; gap: 1.5rem; }
 .inputRow { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .field { display: grid; gap: .6rem; min-width: 0; }
-.field label { font-size: .65rem; }
-.field input, .field textarea { width: 100%; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--border-strong); background: transparent; font-size: .875rem; min-height: 44px; }
+.field label { font-size: .875rem; color: var(--text-secondary); }
+.field input, .field textarea { width: 100%; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--border-strong); background: transparent; font-size: 1rem; min-height: 44px; }
 .field textarea { resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: var(--text-secondary); }
 .field [aria-invalid=true] { border-bottom-color: var(--text-primary); }
-.error { font-size: .75rem; color: var(--text-primary); }
-.feedback { padding: 1rem; border: var(--rule); color: var(--text-primary); font-size: .85rem; }
+.error { font-size: .875rem; color: var(--text-primary); }
+.feedback { padding: 1rem; border: var(--rule); color: var(--text-primary); font-size: .9375rem; }
 .form > button { justify-self: start; }
 @media (max-width: 900px) { .contactGrid { gap: 3rem; } }
-@media (max-width: 640px) { .title { font-size: clamp(3.8rem, 14vw, 6rem); } .arrow { font-size: 4rem; right: 0; } .links a { flex: 1; min-width: calc(50% - .75rem); } .contactGrid { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; } .note > p { font-size: 1.25rem; } .inputRow { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .title { font-size: clamp(3.8rem, 14vw, 6rem); } .arrow { font-size: 4rem; right: 0; } .links a { flex: 1; min-width: calc(50% - .75rem); } .contactGrid { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; } .note > p { font-size: 1.25rem; line-height: 1.5; max-width: 26ch; } .inputRow { grid-template-columns: 1fr; } }

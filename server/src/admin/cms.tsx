@@ -47,7 +47,7 @@ const STYLES = `
   .btn.danger { background:#303030; border-color:#303030; }
   .row-actions a, .row-actions button { margin-right:8px; }
   form.stack label { display:block; margin:14px 0 6px; font-size:13px; color:#A0A0A0; }
-  form.stack input[type=text], form.stack input[type=url], form.stack input[type=number],
+  form.stack input[type=text], form.stack input[type=password], form.stack input[type=url], form.stack input[type=number],
   form.stack input[type=date], form.stack select, form.stack textarea {
     width:100%; padding:10px 12px; border-radius:8px; border:1px solid #4A4A4A; background:#101010; color:#E8E8E8; font-size:14px;
   }

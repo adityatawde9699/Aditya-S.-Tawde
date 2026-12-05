@@ -75,9 +75,8 @@ contact.post('/contact/', async (c) => {
     .values(result.value)
     .returning();
 
-  console.log(
-    `Contact submission persisted | id=${submission.id} name='${submission.name}'`,
-  );
+  // Log the id only: names and messages are personal data and stay in the DB.
+  console.log(`Contact submission persisted | id=${submission.id}`);
 
   // Fire-and-forget: never let email latency/failure block the response.
   void sendContactNotification(submission);

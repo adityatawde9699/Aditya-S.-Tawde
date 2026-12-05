@@ -22,7 +22,8 @@ aggregated load-time request.
 
 - **Content Management**: Edit projects, skills, certifications, experience, and
   education from a built-in CMS at `/admin`.
-- **Contact Form**: Submissions saved to the DB with email notification + rate limiting.
+- **Contact Form**: Submissions saved to the DB with email notification, a
+  per-IP rate limit, and silent spam drops (honeypot field + minimum fill time).
 - **Efficient loads**: Pages are pre-rendered at build time from a content
   snapshot, then refreshed with one `/api/portfolio/content/` request
   (cached, ETag/304, gzip/br compression).
@@ -40,8 +41,8 @@ aggregated load-time request.
 ### Using Docker
 
 ```bash
-git clone https://github.com/yourusername/aditya-s.-tawde.git
-cd aditya-s.-tawde
+git clone https://github.com/adityatawde9699/Aditya-s.-tawde.git
+cd Aditya-s.-tawde
 
 cp server/.env.example server/.env   # fill in DATABASE_URL, JWT_SECRET, ADMIN_*, email
 docker compose up --build
@@ -74,11 +75,16 @@ npm run dev
 ## 🧪 Testing
 
 ```bash
-# Frontend tests
-cd client && npm run test
+cd server && npm test             # API, CMS, auth, contact form (database mocked)
+cd client && npm run test -- --run
+cd client && npm run lint
 ```
 
-## 📁 Project Structure
+CI (`.github/workflows/ci.yml`) runs these on every push and pull request,
+builds both packages, and fails on high-severity `npm audit` findings in
+production dependencies. Dependabot opens weekly update PRs.
+
+## 📝 Content and pre-rendering
 
 The portfolio content follows the supplied final resume and evidence review:
 student status, evaluated NLP/ML projects with dataset context, and the completed
@@ -95,6 +101,8 @@ changing curated content; CMS additions and visibility changes take effect at
 runtime and are not included in the static snapshot. Vercel and Nginx serve
 each route's generated HTML and use `404.html` for unknown routes.
 
+## 📁 Project Structure
+
 ```
 ├── client/                 # React frontend
 │   ├── src/
@@ -104,7 +112,8 @@ each route's generated HTML and use `404.html` for unknown routes.
 │   └── Dockerfile
 ├── server/                 # Hono backend
 │   ├── src/
-│   │   ├── index.ts         # app bootstrap (cors, compress, routes)
+│   │   ├── index.ts         # starts the HTTP server, graceful shutdown
+│   │   ├── app.ts           # middleware (CORS, CSRF, CSP, compress) + routes
 │   │   ├── config.ts        # env config
 │   │   ├── db/              # schema, client, migrate, seed
 │   │   ├── lib/             # cache, auth, mailer, sanitize, content mapping
@@ -143,4 +152,6 @@ The client uses `VITE_API_URL` (e.g. `http://localhost:8000/api`) to reach the b
 
 ## 📜 License
 
-MIT License - feel free to use this as a template for your own portfolio!
+The code is MIT licensed (see [LICENSE](LICENSE)); feel free to use it as a
+template for your own portfolio. The personal content (résumé, photos, and the
+project and biography text) is not covered by that license.

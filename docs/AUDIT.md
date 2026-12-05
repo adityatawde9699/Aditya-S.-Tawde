@@ -331,6 +331,14 @@ Scores are 0–10; 5 means adequate for its purpose and 8+ means exemplary. Weig
 
 **Follow-up (2026-12-06):** A-1, A-2 and A-4 are done. The seven unused `/api/portfolio/*` read endpoints, the `/api/admin/*` JSON auth API, `lib/queries.ts`, `lib/serialize.ts` and the hardcoded catalogue were removed. The README API table now matches the code. Tests cover the CMS form login and check that the removed routes return 404.
 
+**Follow-up (2026-12-06), P1 done:**
+- CI fails on high/critical `npm audit` findings in production dependencies, and Dependabot is configured.
+- README corrected, and a `LICENSE` added (MIT for code; personal content excluded).
+- 20 CMS route tests added (`server/test/cms.test.ts`): access, validation, duplicates, create, update, delete, cache clearing, escaping.
+- Contact form gets a honeypot and a minimum fill time; bot submits are answered with a normal 201 but nothing is stored or emailed.
+- The keep-warm workflow re-enables itself monthly so GitHub's 60-day inactivity rule cannot switch it off.
+- An external uptime monitor is still worth adding (manual).
+
 ### P0: Critical
 
 | Problem | Evidence | Solution | Files | Benefit | Complexity |

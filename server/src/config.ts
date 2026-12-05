@@ -1,10 +1,10 @@
 import 'dotenv/config';
 
 /**
- * Centralized, typed environment configuration.
- *
- * Mirrors the Django settings contract so the same env vars used by the old
- * backend continue to work (DATABASE_URL, EMAIL_HOST_USER, etc.).
+ * Centralized, typed environment configuration. Production refuses to start
+ * without DATABASE_URL, JWT_SECRET and ADMIN_PASSWORD. The variable names
+ * (EMAIL_HOST_USER etc.) are kept from the earlier Django backend so existing
+ * Render settings keep working.
  */
 
 function required(name: string): string {
@@ -31,7 +31,7 @@ export const config = {
   adminUsername: process.env.ADMIN_USERNAME ?? 'admin',
   adminPassword: process.env.ADMIN_PASSWORD ?? (isProd ? required('ADMIN_PASSWORD') : 'admin'),
 
-  // Email (Gmail SMTP, same vars as Django)
+  // Email (Gmail SMTP)
   email: {
     host: process.env.EMAIL_HOST ?? 'smtp.gmail.com',
     port: Number(process.env.EMAIL_PORT ?? 587),
@@ -43,7 +43,7 @@ export const config = {
   // CORS — allowed client origins
   prodClientUrl: process.env.PROD_CLIENT_URL ?? '',
 
-  // Cache TTL for read endpoints (seconds). Matches Django's 1h cache_page.
+  // Cache TTL for the content endpoint (seconds).
   cacheTtlSeconds: Number(process.env.CACHE_TTL_SECONDS ?? 60 * 60),
 } as const;
 

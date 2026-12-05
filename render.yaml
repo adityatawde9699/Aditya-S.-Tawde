@@ -30,5 +30,11 @@ services:
         sync: false
       - key: RECIPIENT_EMAIL
         sync: false
+      # Free instances cannot reach SMTP; notifications use Resend's HTTPS API.
+      - key: RESEND_API_KEY
+        sync: false
+      # Rebuilds the Vercel site after CMS edits (pages + sitemap.xml).
+      - key: VERCEL_DEPLOY_HOOK_URL
+        sync: false
       - key: PROD_CLIENT_URL
         value: https://adityastawde.vercel.app

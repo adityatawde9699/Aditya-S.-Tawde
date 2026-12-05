@@ -14,6 +14,7 @@ import {
 } from '../lib/auth.js';
 import { clientIp } from '../lib/rateLimit.js';
 import { cacheClear } from '../lib/cache.js';
+import { publishNow, publishState, schedulePublish } from '../lib/publish.js';
 import { adminUsers, contactSubmissions } from '../db/schema.js';
 import { config } from '../config.js';
 import { CATEGORY_LABELS } from '../lib/categories.js';
@@ -204,7 +205,7 @@ const Layout: FC<PropsWithChildren<{ title: string; active?: string; username?: 
   </html>
 );
 
-const FLASH: Record<string, string> = { saved: 'Saved. The site shows the change within a minute.', created: 'Created. The site shows it within a minute.', deleted: 'Deleted.' };
+const FLASH: Record<string, string> = { saved: 'Saved. The site shows the change within a minute.', created: 'Created. The site shows it within a minute.', deleted: 'Deleted.', published: 'Rebuild requested. Vercel publishes the new pages and sitemap in about two minutes.', 'publish-failed': 'The rebuild request failed. Check VERCEL_DEPLOY_HOOK_URL and try again.' };
 const flashFrom = (c: any) => FLASH[c.req.query('done') ?? ''] ?? null;
 
 /** A list cell: readable labels instead of raw database values. */
@@ -382,7 +383,7 @@ cms.get('/', async (c) => {
   ];
   const latest = [...messageRows].sort((a: any, b: any) => +new Date(b.submittedAt) - +new Date(a.submittedAt)).slice(0, 3);
   return c.html(
-    <Layout title="Overview" active="dashboard" username={claims?.username}>
+    <Layout title="Overview" active="dashboard" username={claims?.username} flash={flashFrom(c)}>
       <div class="head">
         <div><h1>Overview</h1><p>What the portfolio shows right now.</p></div>
         <a class="btn" href="/admin/projects/new">New project</a>
@@ -392,9 +393,40 @@ cms.get('/', async (c) => {
       {latest.length ? latest.map((m: any) => <Message m={m} />) : <p class="empty">No messages yet.</p>}
       <h2 style="margin-top:40px">How changes reach the site</h2>
       <div class="note">Saved changes show on the site within about a minute, without a redeploy.</div>
-      <div class="note">Search results, link previews and a new case study’s own page update when the site is next built on Vercel.</div>
+      <PublishPanel />
     </Layout>,
   );
+});
+
+const fmtTime = (d: Date) => d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
+
+/** Rebuild status: search results, link previews, sitemap and new case-study pages need a Vercel build. */
+const PublishPanel: FC = () => {
+  const p = publishState();
+  if (!p.enabled) {
+    return <div class="note">Search results, link previews, sitemap.xml and a new case study’s own page update when the site is next built on Vercel. Set <code>VERCEL_DEPLOY_HOOK_URL</code> on the server to rebuild automatically after edits.</div>;
+  }
+  return (
+    <div class="note">
+      <p>
+        {p.scheduledFor
+          ? `Site rebuild scheduled for ${fmtTime(p.scheduledFor)} (waits ${Math.round((p.scheduledFor.getTime() - Date.now()) / 1000)} s after your last save).`
+          : p.pendingSince
+            ? 'Some edits have not been built into the static site yet.'
+            : 'The static site (pages, sitemap.xml) is rebuilt automatically a couple of minutes after you save.'}
+        {p.lastTriggeredAt ? ` Last rebuild requested ${fmtTime(p.lastTriggeredAt)}; Vercel takes about two minutes.` : ''}
+      </p>
+      {p.lastError ? <p class="error-box" role="alert">The last rebuild request failed: {p.lastError}</p> : null}
+      <form method="post" action="/admin/publish" style="margin-top:12px">
+        <button class="btn secondary" type="submit">Rebuild site now</button>
+      </form>
+    </div>
+  );
+};
+
+cms.post('/publish', async (c) => {
+  const ok = await publishNow();
+  return c.redirect(`/admin?done=${ok ? 'published' : 'publish-failed'}`);
 });
 
 const Message: FC<{ m: any }> = ({ m }) => (
@@ -571,7 +603,7 @@ cms.post('/:slug', async (c) => {
   if (r.hasTechStack) {
     await syncTechStack(created.id, toArray(form.tech_stack));
   }
-  cacheClear();
+  contentChanged();
   return c.redirect(`/admin/${r.slug}?done=created`);
 });
 
@@ -598,7 +630,7 @@ cms.post('/:slug/:id', async (c) => {
   if (r.hasTechStack) {
     await syncTechStack(id, toArray(form.tech_stack));
   }
-  cacheClear();
+  contentChanged();
   return c.redirect(`/admin/${r.slug}?done=saved`);
 });
 
@@ -609,9 +641,15 @@ cms.post('/:slug/:id/delete', async (c) => {
   const id = parseId(c.req.param('id'));
   if (id === null) return c.text('Not found', 404);
   await db.delete(r.table).where(eq(r.table.id, id));
-  cacheClear();
+  contentChanged();
   return c.redirect(`/admin/${r.slug}?done=deleted`);
 });
+
+/** Live content refreshes at once; the static site rebuilds shortly after. */
+function contentChanged(): void {
+  cacheClear();
+  schedulePublish();
+}
 
 /** Postgres unique_violation, e.g. two projects with the same URL id. */
 function isDuplicate(err: unknown): boolean {

@@ -31,4 +31,18 @@ describe('site content', () => {
     expect(content.featured[0].visual).toBe('runtime');
     expect(content.archive[0].liveLink).toBeNull();
   });
+  it('keeps safe blog links and edit dates from the CMS, drops unsafe ones', () => {
+    const raw = bundledContent();
+    raw.featured[0].blogLink = 'https://coffeenme.vercel.app/posts/one';
+    raw.featured[0].updatedAt = '2026-11-30T10:00:00.000Z';
+    raw.featured[1].blogLink = 'javascript:alert(1)';
+    raw.featured[1].updatedAt = 'yesterday';
+    raw.archive[0].blogLink = 'https://coffeenme.vercel.app/posts/two';
+    const content = normalizeContent(raw);
+    expect(content.featured[0].blogLink).toBe('https://coffeenme.vercel.app/posts/one');
+    expect(content.featured[0].updatedAt).toBe('2026-11-30');
+    expect(content.featured[1].blogLink).toBeNull();
+    expect(content.featured[1].updatedAt).toBeUndefined();
+    expect(content.archive[0].blogLink).toBe('https://coffeenme.vercel.app/posts/two');
+  });
 });

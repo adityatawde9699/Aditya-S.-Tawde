@@ -17,7 +17,7 @@ function asDbRows(content: SiteContent) {
     rows.map((row) => ({ ...defaults, ...row, id: ++id })) as any[];
   return {
     projects: withIds(r.projectRows, {
-      status: 'PUBLISHED', category: 'OTHER', imageUrl: null, githubLink: null, liveLink: null, slug: null,
+      status: 'PUBLISHED', category: 'OTHER', imageUrl: null, githubLink: null, liveLink: null, blogLink: null, slug: null,
       subtitle: '', categoryDisplay: '', statusLabel: '', problem: '', system: '', built: '', techList: [], notes: [], flow: [],
       detail: '', visual: '', seoDescription: '', caseChallenge: '', caseApproach: '', caseImplementation: '', caseBoundaries: '', sourceNote: '',
     }),
@@ -31,7 +31,28 @@ function asDbRows(content: SiteContent) {
 
 describe('site content mapping', () => {
   it('round-trips the bundled content through database rows unchanged', () => {
-    expect(rowsToContent(asDbRows(content))).toEqual(content);
+    // content.json predates blog links; the mapping reports "none" as null.
+    const expected = {
+      ...content,
+      featured: content.featured.map((p) => ({ ...p, blogLink: p.blogLink ?? null })),
+      archive: content.archive.map((p) => ({ ...p, blogLink: p.blogLink ?? null })),
+    };
+    expect(rowsToContent(asDbRows(content))).toEqual(expected);
+  });
+
+  it('carries blog links both ways and exposes the last edit time of case studies', () => {
+    const withBlog = {
+      ...content,
+      featured: content.featured.map((p, i) => (i === 0 ? { ...p, blogLink: 'https://coffeenme.vercel.app/posts/a' } : p)),
+      archive: content.archive.map((p, i) => (i === 0 ? { ...p, blogLink: 'https://coffeenme.vercel.app/posts/b' } : p)),
+    };
+    const rows = asDbRows(withBlog);
+    rows.projects[0].updatedAt = new Date('2026-11-30T10:00:00Z');
+    const out = rowsToContent(rows);
+    expect(out.featured[0].blogLink).toBe('https://coffeenme.vercel.app/posts/a');
+    expect(out.featured[0].updatedAt).toBe('2026-11-30T10:00:00.000Z');
+    expect(out.featured[1].blogLink).toBeNull();
+    expect(out.archive[0].blogLink).toBe('https://coffeenme.vercel.app/posts/b');
   });
 
   it('hides drafts and keeps case studies separate from the archive', () => {

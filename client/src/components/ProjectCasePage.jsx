@@ -21,7 +21,7 @@ export default function ProjectCasePage({ project }) {
       <section><div className={styles.studyHeading}><span>03 /</span><h2>What I built</h2></div><p>{project.caseStudy?.implementation || project.built}</p><ul className={styles.notes}>{project.notes.map((note, i) => <li key={note}><span>{String(i + 1).padStart(2, '0')}</span>{note}</li>)}</ul></section>
       <section><div className={styles.studyHeading}><span>04 /</span><h2>Constraints & status</h2></div><p>{project.caseStudy?.boundaries || project.detail}</p></section>
     </div>
-    <div className={styles.outbound}>{project.githubLink && <a className="text-link" href={project.githubLink} target="_blank" rel="noopener noreferrer">View source ↗</a>}{project.liveLink && <a className="text-link" href={project.liveLink} target="_blank" rel="noopener noreferrer">View demo ↗</a>}</div>
+    <div className={styles.outbound}>{project.githubLink && <a className="text-link" href={project.githubLink} target="_blank" rel="noopener noreferrer">View source ↗</a>}{project.liveLink && <a className="text-link" href={project.liveLink} target="_blank" rel="noopener noreferrer">View demo ↗</a>}{project.blogLink && <a className="text-link" href={project.blogLink} target="_blank" rel="noopener">Read the blog post ↗</a>}</div>
     {next && <a className={styles.next} href={`/systems/${next.id}`}><span>Next case study</span><strong>{next.title}</strong></a>}
   </article>;
 }

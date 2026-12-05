@@ -31,8 +31,15 @@ export const config = {
   adminUsername: process.env.ADMIN_USERNAME ?? 'admin',
   adminPassword: process.env.ADMIN_PASSWORD ?? (isProd ? required('ADMIN_PASSWORD') : 'admin'),
 
-  // Email (Gmail SMTP)
+  // Email. Render's free tier blocks outbound SMTP (ports 25/465/587), so in
+  // production notifications go through Resend's HTTPS API when
+  // RESEND_API_KEY is set. Gmail SMTP remains the fallback for local runs and
+  // paid hosting.
   email: {
+    resendApiKey: process.env.RESEND_API_KEY ?? '',
+    // Without a verified domain Resend only sends from onboarding@resend.dev,
+    // and only to the address the Resend account was created with.
+    from: process.env.EMAIL_FROM ?? 'Portfolio <onboarding@resend.dev>',
     host: process.env.EMAIL_HOST ?? 'smtp.gmail.com',
     port: Number(process.env.EMAIL_PORT ?? 587),
     user: process.env.EMAIL_HOST_USER ?? '',
@@ -43,13 +50,28 @@ export const config = {
   // CORS — allowed client origins
   prodClientUrl: process.env.PROD_CLIENT_URL ?? '',
 
+  // Vercel deploy hook (Project → Settings → Git → Deploy Hooks). When set,
+  // CMS edits trigger a site rebuild so pre-rendered pages and sitemap.xml
+  // pick them up. Treat the URL as a secret: anyone with it can start builds.
+  deployHookUrl: process.env.VERCEL_DEPLOY_HOOK_URL ?? '',
+  // Wait this long after the last edit before rebuilding, so a burst of
+  // saves costs one build.
+  publishDelaySeconds: Number(process.env.PUBLISH_DELAY_SECONDS ?? 120),
+
   // Cache TTL for the content endpoint (seconds).
   cacheTtlSeconds: Number(process.env.CACHE_TTL_SECONDS ?? 60 * 60),
 } as const;
 
-export const emailConfigured = Boolean(
-  config.email.user && config.email.password && config.email.recipient,
-);
+/** Which transport sends contact notifications, or null when none is set up. */
+export const emailTransport: 'resend' | 'smtp' | null = !config.email.recipient
+  ? null
+  : config.email.resendApiKey
+    ? 'resend'
+    : config.email.user && config.email.password
+      ? 'smtp'
+      : null;
+
+export const emailConfigured = emailTransport !== null;
 
 /** Origins permitted by CORS. Static vercel origin + prod client + local dev. */
 export function allowedOrigins(): string[] {

@@ -65,6 +65,7 @@ export const RESOURCES: Record<string, Resource> = {
       { key: 'techList', label: 'Tech stack', type: 'lines', help: 'One technology per line, in display order.' },
       { key: 'githubLink', label: 'GitHub link', type: 'url' },
       { key: 'liveLink', label: 'Live / demo link', type: 'url' },
+      { key: 'blogLink', label: 'Blog post link (optional)', type: 'url', help: 'A post about this project, e.g. on https://coffeenme.vercel.app/. Shown as "Read the blog post" on the site. Leave empty if there is none.' },
       { key: 'sourceNote', label: 'Note when there is no GitHub link', type: 'text', help: 'e.g. Source unavailable' },
       { key: 'subtitle', label: 'Case study: subtitle', type: 'text' },
       { key: 'categoryDisplay', label: 'Case study: category label', type: 'text', help: 'e.g. Generative AI / RAG' },

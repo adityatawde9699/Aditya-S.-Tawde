@@ -15,6 +15,13 @@
       "when": 1796412972955,
       "tag": "0001_site_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796498645666,
+      "tag": "0002_project_blog_link",
+      "breakpoints": true
     }
   ]
 }

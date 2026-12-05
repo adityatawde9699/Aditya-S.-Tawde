@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "blog_link" text;

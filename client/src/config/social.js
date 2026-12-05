@@ -26,4 +26,7 @@ export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'adityatawde9
 
 export const RESUME_PATH = '/Aditya_Tawde_Resume.docx';
 
+/** The blog (separate site). Shown in the main navigation. */
+export const BLOG_URL = import.meta.env.VITE_BLOG_URL || 'https://coffeenme.vercel.app/';
+
 export const GITHUB_USERNAME = import.meta.env.VITE_GITHUB_USERNAME || 'adityatawde9699';

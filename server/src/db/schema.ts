@@ -34,6 +34,8 @@ export const projects = pgTable('projects', {
   imageUrl: text('image_url'),
   githubLink: text('github_link'),
   liveLink: text('live_link'),
+  // Optional write-up about the project (e.g. a post on the blog).
+  blogLink: text('blog_link'),
   order: integer('order').notNull().default(0),
   isFeatured: boolean('is_featured').notNull().default(false),
   // Site content (see client/src/data/contentShape.js). `slug` is the public

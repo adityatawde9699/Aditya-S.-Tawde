@@ -8,6 +8,18 @@ export const HOME_TITLE = 'Aditya S. Tawde | AI & Data Science Student Portfolio
 export const HOME_DESCRIPTION = 'Aditya S. Tawde, B.Tech AI & Data Science student at JNEC. Explore generative AI, RAG, NLP and machine-learning projects, skills and IBM certification.';
 export const PUBLIC_PATHS = ['/', '/archive', ...FEATURED_PROJECTS.map(project => `/systems/${project.id}`)];
 
+/**
+ * Last CMS edit for a public page as "YYYY-MM-DD" (sitemap <lastmod>), or
+ * null when unknown (bundled fallback content carries no dates). The home and
+ * archive pages list every case study, so they change whenever any one does.
+ */
+export function pageLastModified(path) {
+  const dates = FEATURED_PROJECTS.map(project => project.updatedAt).filter(Boolean).sort();
+  const project = FEATURED_PROJECTS.find(item => `/systems/${item.id}` === path);
+  if (project) return project.updatedAt || null;
+  return path === '/' || path === '/archive' ? dates.at(-1) || null : null;
+}
+
 export function pageMetadata(path) {
   const project = FEATURED_PROJECTS.find(item => `/systems/${item.id}` === path);
   if (project) return {

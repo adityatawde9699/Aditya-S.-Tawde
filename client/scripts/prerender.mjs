@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { render, PUBLIC_PATHS, SITE_URL, pageMetadata, pageStructuredData } from '../dist-ssr/entry-server.js';
+import { render, PUBLIC_PATHS, SITE_URL, pageLastModified, pageMetadata, pageStructuredData } from '../dist-ssr/entry-server.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let template = await readFile(resolve(root, 'dist/index.html'), 'utf8');
@@ -38,5 +38,11 @@ for (const path of [...PUBLIC_PATHS, '/404']) {
   console.log(`Prerendered ${path}`);
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PUBLIC_PATHS.map(path => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
+// Generated from the same content as the pages, so every case study in the CMS
+// snapshot is listed. <lastmod> comes from the CMS edit time when known.
+const sitemapEntry = path => {
+  const lastmod = pageLastModified(path);
+  return `  <url><loc>${escape(`${SITE_URL}${path}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+};
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PUBLIC_PATHS.map(sitemapEntry).join('\n')}\n</urlset>\n`;
 await writeFile(resolve(root, 'dist/sitemap.xml'), sitemap);

@@ -7,6 +7,9 @@
 .nav a { position: relative; transition: color var(--transition-fast); }
 .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--transition-base) var(--ease-out); }
 .nav a:hover, .nav a[aria-current] { color: var(--text-strong); }
+.nav a.external { gap: .25em; }
+.nav a.external span { font-size: .85em; transition: transform var(--transition-fast); }
+.nav a.external:hover span { transform: translate(2px, -2px); }
 .nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
 .toggle { display: none; }
 .available { font-size: .8125rem; color: var(--text-secondary); }

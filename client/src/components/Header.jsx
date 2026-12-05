@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BLOG_URL } from '../config/social';
 import styles from './Header.module.css';
 const sections = [['projects', 'Work'], ['about', 'About'], ['skills', 'Stack'], ['experience', 'Journey'], ['contact', 'Contact']];
 export default function Header() {
@@ -74,6 +75,7 @@ export default function Header() {
       <button ref={toggle} className={styles.toggle} aria-expanded={open} aria-controls="lab-nav" aria-label="Main menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       <nav ref={nav} id="lab-nav" aria-label="Main navigation" className={`${styles.nav} ${open ? styles.open : ''}`}>
         {sections.map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={e => navigate(e, id)}>{label}</a>)}
+        {BLOG_URL && <a href={BLOG_URL} className={styles.external} target="_blank" rel="noopener" aria-label="Blog (opens in a new tab)" onClick={() => setOpen(false)}>Blog<span aria-hidden="true">↗</span></a>}
       </nav>
       <span className={`eyebrow ${styles.available}`}><span className="status-dot" />Open to internships</span>
     </div>

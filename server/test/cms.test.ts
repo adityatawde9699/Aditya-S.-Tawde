@@ -136,6 +136,26 @@ describe('CMS access', () => {
   });
 });
 
+describe('CMS dashboard', () => {
+  it('explains how to turn on automatic rebuilds when no deploy hook is set', async () => {
+    const res = await get('/admin');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('VERCEL_DEPLOY_HOOK_URL');
+  });
+
+  it('reports a failed manual rebuild without a hook', async () => {
+    const res = await post('/admin/publish', {});
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/admin?done=publish-failed');
+  });
+
+  it('offers the optional blog link on the project form', async () => {
+    const html = await (await get('/admin/projects/new')).text();
+    expect(html).toContain('name="blogLink"');
+    expect(html).toContain('Blog post link (optional)');
+  });
+});
+
 describe('CMS create', () => {
   it('coerces form values, inserts the row and clears the read cache', async () => {
     cacheSet('content', { stale: true }, 600);
@@ -157,6 +177,14 @@ describe('CMS create', () => {
     expect(cacheGet('content')).toBeUndefined();
   });
 
+  it('stores an optional blog link, and empty as no link', async () => {
+    await post('/admin/projects', { ...validProject, blogLink: 'https://coffeenme.vercel.app/posts/test' });
+    expect(db.writes[0].values.blogLink).toBe('https://coffeenme.vercel.app/posts/test');
+    db.writes = [];
+    await post('/admin/projects', { ...validProject, blogLink: '' });
+    expect(db.writes[0].values.blogLink).toBe('');
+  });
+
   it('treats a missing checkbox as false', async () => {
     const { isFeatured: _omit, ...withoutFeatured } = validProject;
     await post('/admin/projects', withoutFeatured);
@@ -169,6 +197,7 @@ describe('CMS create', () => {
     ['an unknown category', { category: 'NOPE' }, 'Category'],
     ['a javascript: link', { githubLink: 'javascript:alert(1)' }, 'GitHub link'],
     ['a non-number order', { order: 'first' }, 'Order'],
+    ['a javascript: blog link', { blogLink: 'javascript:alert(1)' }, 'Blog post link'],
   ])('rejects %s without writing', async (_label, override, fieldLabel) => {
     cacheSet('content', { kept: true }, 600);
     const res = await post('/admin/projects', { ...validProject, ...override });

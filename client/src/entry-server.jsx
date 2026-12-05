@@ -1,7 +1,7 @@
 import { PassThrough } from 'node:stream';
 import { renderToPipeableStream } from 'react-dom/server';
 import App from './App';
-export { PUBLIC_PATHS, SITE_URL, pageMetadata, pageStructuredData } from './data/seo';
+export { PUBLIC_PATHS, SITE_URL, pageLastModified, pageMetadata, pageStructuredData } from './data/seo';
 
 // Wait for lazy sections so crawlers receive the same complete content as users.
 export function render(pathname) {

@@ -96,10 +96,14 @@ supplied DOCX at `client/public/Aditya_Tawde_Resume.docx`.
 archive, and each curated case study, including page-specific titles,
 descriptions, canonical URLs, social metadata, JSON-LD, and a generated sitemap.
 React hydrates these pages for interactive controls and subsequent CMS updates.
-The static catalog is available without the API or JavaScript. Rebuild after
-changing curated content; CMS additions and visibility changes take effect at
-runtime and are not included in the static snapshot. Vercel and Nginx serve
-each route's generated HTML and use `404.html` for unknown routes.
+The static catalog is available without the API or JavaScript. CMS edits show
+on the live site within about a minute. When `VERCEL_DEPLOY_HOOK_URL` is set on
+the backend, each edit also triggers a Vercel rebuild a couple of minutes after
+the last save. That refreshes the pre-rendered pages, link previews and
+`sitemap.xml` (with `<lastmod>` from the CMS edit time), and gives new case
+studies their own page. The CMS dashboard also has a "Rebuild site now" button.
+Vercel and Nginx serve each route's generated HTML and use `404.html` for
+unknown routes.
 
 ## 📁 Project Structure
 
@@ -144,7 +148,10 @@ sets an httpOnly JWT cookie).
 | `DATABASE_URL` | Neon Postgres connection string |
 | `JWT_SECRET` | Secret for signing admin JWTs |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | CMS login credentials |
-| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` / `RECIPIENT_EMAIL` | Gmail SMTP contact emails |
+| `RECIPIENT_EMAIL` | Where contact-form notifications go |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Resend HTTPS email API (needed on Render's free tier, which blocks SMTP) |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | Gmail SMTP fallback when no Resend key is set |
+| `VERCEL_DEPLOY_HOOK_URL` / `PUBLISH_DELAY_SECONDS` | Rebuild the static site (pages, sitemap) after CMS edits |
 | `PROD_CLIENT_URL` | Allowed CORS origin (frontend URL) |
 | `CACHE_TTL_SECONDS` | Read-endpoint cache TTL (default 3600) |
 

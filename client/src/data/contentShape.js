@@ -1,6 +1,6 @@
 /**
  * One content shape shared by the bundled fallback (projectData.js), the
- * build-time snapshot (content.generated.json) and the API (/portfolio/all/).
+ * build-time snapshot (content.generated.json) and the API (/portfolio/content/).
  * Plain JS with no Vite features so Node scripts can import it too.
  */
 import {
@@ -29,12 +29,12 @@ export function bundledContent() {
       id: p.id, category: p.category, title: p.title, subtitle: p.subtitle, categoryDisplay: p.categoryDisplay, status: p.status,
       problem: p.problem, system: p.system, built: p.built, techStack: [...p.techStack], notes: [...p.notes],
       flow: [...p.flow], detail: p.detail, visual: p.visual, seoDescription: p.seoDescription,
-      githubLink: p.githubLink || null, liveLink: p.liveLink || null,
+      githubLink: p.githubLink || null, liveLink: p.liveLink || null, blogLink: p.blogLink || null,
       caseStudy: { challenge: '', approach: '', implementation: '', boundaries: '', ...p.caseStudy },
     })),
     archive: ARCHIVE_PROJECTS.map(p => ({
       id: p.id, category: p.category, title: p.title, purpose: p.purpose, techStack: [...p.techStack],
-      githubLink: p.githubLink || null, liveLink: p.liveLink || null, sourceNote: p.sourceNote || '',
+      githubLink: p.githubLink || null, liveLink: p.liveLink || null, blogLink: p.blogLink || null, sourceNote: p.sourceNote || '',
     })),
     skills: SKILLS_DATA.map(g => ({ title: g.title, badges: [...g.badges] })),
     professionalCertification: { ...PROFESSIONAL_CERTIFICATION },
@@ -48,6 +48,8 @@ export function bundledContent() {
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 const link = value => (typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null);
+/** ISO timestamp -> "YYYY-MM-DD" (sitemap lastmod); anything else -> null. */
+const isoDate = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value)) ? value.slice(0, 10) : null);
 const category = value => (CATEGORY_IDS.includes(value) ? value : 'FULL_STACK');
 const records = value => (Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : []);
 
@@ -60,7 +62,8 @@ export function normalizeContent(raw) {
     techStack: list(p.techStack), notes: list(p.notes), flow: list(p.flow),
     detail: text(p.detail), visual: DIAGRAM_TYPES.includes(p.visual) ? p.visual : 'runtime',
     seoDescription: text(p.seoDescription) || `${p.title}: ${text(p.subtitle)}. By Aditya S. Tawde.`,
-    githubLink: link(p.githubLink), liveLink: link(p.liveLink),
+    githubLink: link(p.githubLink), liveLink: link(p.liveLink), blogLink: link(p.blogLink),
+    updatedAt: isoDate(p.updatedAt) || undefined,
     caseStudy: {
       challenge: text(p.caseStudy?.challenge), approach: text(p.caseStudy?.approach),
       implementation: text(p.caseStudy?.implementation), boundaries: text(p.caseStudy?.boundaries),
@@ -73,7 +76,7 @@ export function normalizeContent(raw) {
     featured,
     archive: records(raw.archive).filter(p => text(p.id) && text(p.title)).map(p => ({
       id: p.id, category: category(p.category), title: p.title, purpose: text(p.purpose), techStack: list(p.techStack),
-      githubLink: link(p.githubLink), liveLink: link(p.liveLink), sourceNote: text(p.sourceNote),
+      githubLink: link(p.githubLink), liveLink: link(p.liveLink), blogLink: link(p.blogLink), sourceNote: text(p.sourceNote),
     })),
     skills: records(raw.skills).filter(g => text(g.title)).map(g => ({ title: g.title, badges: list(g.badges) })),
     professionalCertification: professional && text(professional.name)

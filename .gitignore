@@ -6,6 +6,8 @@
 .env
 .env.local
 .env.*.local
+# Any env variant (.env.production, .env.render, ...) except the example.
+.env.*
 !.env.example
 
 # ===========================================

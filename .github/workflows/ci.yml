@@ -6,6 +6,23 @@ on:
     branches: [main]
 
 jobs:
+  secret-scan:
+    # Scans the commits in each push / pull request for credentials. GitHub
+    # push protection only knows provider tokens; gitleaks also catches
+    # generic passwords and connection strings like the ones that once
+    # leaked through server/.env.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   backend-build:
     runs-on: ubuntu-latest
     steps:

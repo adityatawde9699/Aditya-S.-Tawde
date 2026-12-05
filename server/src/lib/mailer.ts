@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 
 import { config, emailConfigured } from '../config.js';
 import type { ContactSubmission } from '../db/schema.js';
@@ -9,9 +9,9 @@ import type { ContactSubmission } from '../db/schema.js';
  * broken SMTP config never degrades the user-facing contact request.
  */
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
-function getTransporter(): nodemailer.Transporter {
+function getTransporter(): Transporter {
   if (!transporter) {
     transporter = nodemailer.createTransport({
       host: config.email.host,

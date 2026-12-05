@@ -2,7 +2,7 @@
 # Portfolio backend — Hono (Node.js)
 # Multi-stage build: compile TypeScript, then run a lean production image.
 # =============================================================================
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ RUN npm run build
 # =============================================================================
 # Production image — only runtime deps + compiled output.
 # =============================================================================
-FROM node:20-slim AS runner
+FROM node:24-slim AS runner
 
 ENV NODE_ENV=production
 WORKDIR /app

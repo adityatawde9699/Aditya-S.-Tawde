@@ -3,7 +3,7 @@
 # Build the React app into static assets using Node.js.
 # This stage is discarded after the build — nothing from it leaks into prod.
 # =============================================================================
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 
 WORKDIR /app
 

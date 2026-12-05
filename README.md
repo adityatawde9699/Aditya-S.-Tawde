@@ -10,7 +10,7 @@ aggregated load-time request.
 | Layer | Technology |
 |-------|------------|
 | **Frontend** | React 19, Vite (pre-rendered), Tailwind CSS + CSS Modules |
-| **Backend** | Hono (Node.js 20, TypeScript) |
+| **Backend** | Hono (Node.js 24 LTS, TypeScript) |
 | **ORM** | Drizzle ORM |
 | **Database** | Neon PostgreSQL (serverless HTTP driver) |
 | **Auth/CMS** | JWT cookie + server-rendered admin (hono/jsx) |
@@ -34,7 +34,7 @@ aggregated load-time request.
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 20+
+- Node.js 24+ (LTS)
 - A Neon Postgres database (free tier) — or any Postgres reachable via the Neon driver
 - OR: Docker & Docker Compose
 

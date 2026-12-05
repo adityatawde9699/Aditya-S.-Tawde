@@ -16,7 +16,31 @@ const contact = new Hono();
 
 const limiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 5 });
 
-type ContactInput = { name?: unknown; email?: unknown; message?: unknown };
+type ContactInput = {
+  name?: unknown;
+  email?: unknown;
+  message?: unknown;
+  /** Honeypot: a field hidden from people. Bots that fill every input set it. */
+  website?: unknown;
+  /** Milliseconds between the form appearing and the submit, sent by the site. */
+  elapsed_ms?: unknown;
+};
+
+/** Faster than any person can type a 10-character message and an email. */
+export const MIN_FILL_MS = 3000;
+
+/**
+ * Cheap bot checks. A missing `elapsed_ms` is allowed so pages cached before
+ * this check shipped keep working; only an explicit too-fast value is dropped.
+ */
+function looksLikeBot(body: ContactInput): boolean {
+  if (typeof body.website === 'string' && body.website.trim() !== '') return true;
+  if (body.elapsed_ms !== undefined) {
+    const elapsed = Number(body.elapsed_ms);
+    if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return true;
+  }
+  return false;
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -63,6 +87,17 @@ contact.post('/contact/', async (c) => {
     body = await c.req.json();
   } catch {
     return c.json({ error: { detail: ['Invalid JSON body.'] } }, 400);
+  }
+
+  if (!body || typeof body !== 'object') {
+    return c.json({ error: { detail: ['Invalid JSON body.'] } }, 400);
+  }
+
+  // Answer bots exactly like a success so they learn nothing, but store and
+  // email nothing.
+  if (looksLikeBot(body)) {
+    console.warn('Contact submission dropped by spam checks');
+    return c.json({ message: 'Message sent successfully!' }, 201);
   }
 
   const result = validate(body);

@@ -129,8 +129,19 @@ describe('Contact component', () => {
       name: 'Aditya',
       email: 'aditya@example.com',
       message: 'This is a valid portfolio message.',
+      website: '',
+      elapsed_ms: expect.any(Number),
     }));
     expect(container.textContent).toContain('Message sent successfully!');
+  });
+
+  it('hides the honeypot field from people and keyboard users', async () => {
+    await act(async () => { root.render(<Contact />); });
+    const trap = container.querySelector('#contact-website');
+    expect(trap).not.toBeNull();
+    expect(trap.tabIndex).toBe(-1);
+    expect(trap.getAttribute('autocomplete')).toBe('off');
+    expect(trap.parentElement.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('wakes the backend when the form comes into view', async () => {

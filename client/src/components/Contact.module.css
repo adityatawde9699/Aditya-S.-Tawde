@@ -16,5 +16,7 @@
 .error { font-size: .875rem; color: var(--text-primary); }
 .feedback { padding: 1rem; border: var(--rule); color: var(--text-primary); font-size: .9375rem; }
 .form > button { justify-self: start; }
+/* Honeypot: off-screen (not display:none, which some bots skip) and out of the tab order. */
+.trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 900px) { .contactGrid { gap: 3rem; } }
 @media (max-width: 640px) { .title { font-size: clamp(3.8rem, 14vw, 6rem); } .arrow { font-size: 4rem; right: 0; } .links a { flex: 1; min-width: calc(50% - .75rem); } .contactGrid { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; } .note > p { font-size: 1.25rem; line-height: 1.5; max-width: 26ch; } .inputRow { grid-template-columns: 1fr; } }

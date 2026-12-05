@@ -3,7 +3,7 @@ import { sendContact, warmUp } from '../services/api';
 import { CONTACT_EMAIL, SOCIAL_LINKS, RESUME_PATH } from '../config/social';
 import SectionHeader from './SectionHeader';
 import styles from './Contact.module.css';
-const initialForm = { name: '', email: '', message: '' };
+const initialForm = { name: '', email: '', message: '', website: '' };
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -13,6 +13,10 @@ export default function Contact() {
   const formRef = useRef(null);
   const submitting = useRef(false);
   const [slow, setSlow] = useState(false);
+  // When the form appeared (reset after each send); the server drops submits
+  // made faster than a person could fill it in.
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
   // Wake the backend once the contact section is close to view, so a sleeping
   // free-tier server is ready by the time the visitor hits "Send".
   useEffect(() => {
@@ -48,8 +52,8 @@ export default function Contact() {
     submitting.current = true; setLoading(true); setStatus(''); setSlow(false);
     const slowTimer = setTimeout(() => setSlow(true), 5000);
     try {
-      const response = await sendContact({ name: form.name.trim(), email: form.email.trim(), message: form.message.trim() });
-      setStatus(response.data.message || 'Message sent successfully!'); setStatusType('success'); setForm(initialForm);
+      const response = await sendContact({ name: form.name.trim(), email: form.email.trim(), message: form.message.trim(), website: form.website, elapsed_ms: Date.now() - shownAt.current });
+      setStatus(response.data.message || 'Message sent successfully!'); setStatusType('success'); setForm(initialForm); shownAt.current = Date.now();
     } catch (error) {
       setStatus(error.message || 'Failed to send. Please email me directly.'); setStatusType('error');
       const fields = error.data?.error;
@@ -67,6 +71,7 @@ export default function Contact() {
     <div className={styles.contactGrid}><div className={styles.note}><p>Email is the fastest way to reach me, or use the form.</p><a href={`mailto:${CONTACT_EMAIL}`} className={styles.email}>{CONTACT_EMAIL}</a><span className="mono muted">Based in India (IST)</span></div>
       <form ref={formRef} className={styles.form} onSubmit={submit} onFocus={warmUp} noValidate aria-label="Send a message" aria-busy={loading}>
         <div className={styles.inputRow}>{['name', 'email'].map(name => <div className={styles.field} key={name}><label htmlFor={`contact-${name}`} className="mono">{name === 'email' ? 'Email' : 'Name'} <span aria-hidden="true">*</span></label><input id={`contact-${name}`} name={name} type={name === 'email' ? 'email' : 'text'} autoComplete={name} value={form[name]} onChange={change} required maxLength={name === 'email' ? 254 : 100} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} placeholder={name === 'email' ? 'you@example.com' : 'Your name'} />{errors[name] && <span id={`${name}-error`} className={styles.error}>{errors[name]}</span>}</div>)}</div>
+        <div className={styles.trap} aria-hidden="true"><label htmlFor="contact-website">Leave this field empty</label><input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={change} /></div>
         <div className={styles.field}><label htmlFor="contact-message" className="mono">Message <span aria-hidden="true">*</span></label><textarea id="contact-message" name="message" value={form.message} onChange={change} required minLength={10} maxLength={5000} rows={4} aria-invalid={!!errors.message} aria-describedby={errors.message ? 'message-error' : undefined} placeholder="Tell me about the problem…" />{errors.message && <span id="message-error" className={styles.error}>{errors.message}</span>}</div>
         <div role="status" aria-live="polite" aria-atomic="true">{loading && slow && <p className={styles.feedback}><span className="mono">Waking / </span>The server is waking up from sleep — this can take up to a minute. Hang tight.</p>}{status && <p className={styles.feedback}><span className="mono">{statusType === 'success' ? 'Sent / ' : 'Notice / '}</span>{status}</p>}</div>
         <button type="submit" className="button" disabled={loading}>{loading ? 'Sending…' : 'Send message'}</button>

@@ -99,6 +99,30 @@ describe('contact', () => {
     expect(statuses.slice(0, 5)).toEqual([201, 201, 201, 201, 201]);
     expect(statuses[5]).toBe(429);
   });
+
+  it('silently drops a filled honeypot: same 201, nothing stored or emailed', async () => {
+    const { sendContactNotification } = await import('../src/lib/mailer.js');
+    vi.mocked(sendContactNotification).mockClear();
+    const res = await app.request('/api/contact/', json({ ...validMessage, website: 'http://spam.test' }, { 'cf-connecting-ip': freshIp() }));
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ message: 'Message sent successfully!' });
+    expect(state.inserted).toHaveLength(0);
+    expect(sendContactNotification).not.toHaveBeenCalled();
+  });
+
+  it('silently drops a submit made faster than a person could type', async () => {
+    for (const elapsed_ms of [0, 1200, 'abc']) {
+      const res = await app.request('/api/contact/', json({ ...validMessage, elapsed_ms }, { 'cf-connecting-ip': freshIp() }));
+      expect(res.status).toBe(201);
+    }
+    expect(state.inserted).toHaveLength(0);
+  });
+
+  it('accepts a normal-speed submit with an empty honeypot', async () => {
+    const res = await app.request('/api/contact/', json({ ...validMessage, website: '', elapsed_ms: 15000 }, { 'cf-connecting-ip': freshIp() }));
+    expect(res.status).toBe(201);
+    expect(state.inserted).toHaveLength(1);
+  });
 });
 
 describe('admin auth (CMS form login)', () => {

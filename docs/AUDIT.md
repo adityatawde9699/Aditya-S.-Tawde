@@ -329,6 +329,8 @@ Scores are 0–10; 5 means adequate for its purpose and 8+ means exemplary. Weig
 - client lint clean, 19/19 tests, full build including prerender + SEO checks
 - smoke test of the built server: health 200, CMS routes redirect to login
 
+**Follow-up (2026-12-06):** A-1, A-2 and A-4 are done. The seven unused `/api/portfolio/*` read endpoints, the `/api/admin/*` JSON auth API, `lib/queries.ts`, `lib/serialize.ts` and the hardcoded catalogue were removed. The README API table now matches the code. Tests cover the CMS form login and check that the removed routes return 404.
+
 ### P0: Critical
 
 | Problem | Evidence | Solution | Files | Benefit | Complexity |

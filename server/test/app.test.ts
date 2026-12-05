@@ -101,34 +101,63 @@ describe('contact', () => {
   });
 });
 
-describe('admin auth', () => {
+describe('admin auth (CMS form login)', () => {
   // Generated per run: no credential-like literals in the repo.
   const testPassword = randomUUID();
   const wrongPassword = randomUUID();
+  const login = (username: string, password: string, ip: string) =>
+    app.request('http://api.example.com/admin/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Origin: 'https://api.example.com',
+        Host: 'api.example.com',
+        'cf-connecting-ip': ip,
+      },
+      body: new URLSearchParams({ username, password }).toString(),
+    });
+
   it('logs in with the right password and sets a Strict cookie', async () => {
     state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash(testPassword, 4) }];
-    const res = await app.request('/api/admin/login/', json({ username: 'admin', password: testPassword }, { 'cf-connecting-ip': freshIp() }));
-    expect(res.status).toBe(200);
-    expect(res.headers.get('set-cookie')).toMatch(/SameSite=Strict/i);
+    const res = await login('admin', testPassword, freshIp());
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/admin');
+    expect(res.headers.get('set-cookie')).toMatch(/admin_token=.*SameSite=Strict/i);
   });
 
   it('rejects a wrong password and an unknown user the same way', async () => {
     state.users = [{ id: 1, username: 'admin', passwordHash: await bcrypt.hash(testPassword, 4) }];
-    const wrong = await app.request('/api/admin/login/', json({ username: 'admin', password: wrongPassword }, { 'cf-connecting-ip': freshIp() }));
+    const wrong = await login('admin', wrongPassword, freshIp());
     state.users = [];
-    const unknown = await app.request('/api/admin/login/', json({ username: 'ghost', password: wrongPassword }, { 'cf-connecting-ip': freshIp() }));
-    expect(wrong.status).toBe(401);
-    expect(unknown.status).toBe(401);
-    expect(await wrong.json()).toEqual(await unknown.json());
+    const unknown = await login('ghost', wrongPassword, freshIp());
+    expect(wrong.headers.get('location')).toBe('/admin/login?error=1');
+    expect(unknown.headers.get('location')).toBe('/admin/login?error=1');
+    expect(wrong.headers.get('set-cookie')).toBeNull();
   });
 
   it('locks out after 10 failed attempts from one IP', async () => {
     const ip = freshIp();
-    let last = 0;
-    for (let i = 0; i < 11; i++) {
-      last = (await app.request('/api/admin/login/', json({ username: 'x', password: wrongPassword }, { 'cf-connecting-ip': ip }))).status;
-    }
-    expect(last).toBe(429);
+    let last: Response | undefined;
+    for (let i = 0; i < 11; i++) last = await login('x', wrongPassword, ip);
+    expect(last?.headers.get('location')).toBe('/admin/login?error=rate');
+  });
+});
+
+describe('removed endpoints', () => {
+  it.each([
+    ['GET', '/api/portfolio/all/'],
+    ['GET', '/api/portfolio/projects/'],
+    ['GET', '/api/portfolio/skills/'],
+    ['GET', '/api/portfolio/tech-stack/'],
+    ['GET', '/api/portfolio/education/'],
+    ['GET', '/api/portfolio/certifications/'],
+    ['GET', '/api/portfolio/experience/'],
+    ['POST', '/api/admin/login/'],
+    ['POST', '/api/admin/logout/'],
+    ['GET', '/api/admin/status/'],
+  ])('%s %s returns 404', async (method, path) => {
+    const res = await app.request(path, { method });
+    expect(res.status).toBe(404);
   });
 });
 

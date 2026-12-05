@@ -10,7 +10,6 @@ import { secureHeaders } from 'hono/secure-headers';
 import cms from './admin/cms.js';
 import { allowedOrigins, config } from './config.js';
 import { db } from './db/client.js';
-import adminRoutes from './routes/admin.js';
 import contactRoutes from './routes/contact.js';
 import portfolioRoutes from './routes/portfolio.js';
 
@@ -42,7 +41,7 @@ app.use(
   }),
 );
 
-// ── CSRF: form posts to the CMS / admin API must come from this same host ──
+// ── CSRF: form posts to the CMS must come from this same host ────────────────
 // (compare hosts, not full origins: behind Render's TLS proxy the app sees
 // http:// while the browser sends https://).
 const sameHost = (origin: string, c: import('hono').Context) => {
@@ -53,7 +52,6 @@ const sameHost = (origin: string, c: import('hono').Context) => {
   }
 };
 app.use('/admin/*', csrf({ origin: sameHost }));
-app.use('/api/admin/*', csrf({ origin: sameHost }));
 app.use('/admin/*', async (c, next) => {
   await next();
   c.res.headers.set(
@@ -81,7 +79,6 @@ app.get('/api/health/', async (c) => {
 // ── API routes ───────────────────────────────────────────────────────────────
 app.route('/api/portfolio', portfolioRoutes);
 app.route('/api', contactRoutes);
-app.route('/api/admin', adminRoutes);
 
 // ── Server-rendered CMS ──────────────────────────────────────────────────────
 app.route('/admin', cms);

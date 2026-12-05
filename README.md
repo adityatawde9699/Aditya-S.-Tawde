@@ -9,7 +9,7 @@ aggregated load-time request.
 
 | Layer | Technology |
 |-------|------------|
-| **Frontend** | React 19, Vite, Framer Motion |
+| **Frontend** | React 19, Vite (pre-rendered), Tailwind CSS + CSS Modules |
 | **Backend** | Hono (Node.js 20, TypeScript) |
 | **ORM** | Drizzle ORM |
 | **Database** | Neon PostgreSQL (serverless HTTP driver) |
@@ -23,10 +23,12 @@ aggregated load-time request.
 - **Content Management**: Edit projects, skills, certifications, experience, and
   education from a built-in CMS at `/admin`.
 - **Contact Form**: Submissions saved to the DB with email notification + rate limiting.
-- **Efficient loads**: One aggregated `/api/portfolio/all/` request, response
-  caching, ETag/304, and gzip/br compression.
-- **Project Filtering**: Filter by category and featured status.
-- **Responsive Design**: Mobile-first, animated UI with Framer Motion.
+- **Efficient loads**: Pages are pre-rendered at build time from a content
+  snapshot, then refreshed with one `/api/portfolio/content/` request
+  (cached, ETag/304, gzip/br compression).
+- **Project Filtering**: Filter the archive by category.
+- **Responsive Design**: Mobile-first, with scroll animations built on
+  IntersectionObserver and CSS.
 
 ## 🚀 Quick Start
 
@@ -97,7 +99,7 @@ each route's generated HTML and use `404.html` for unknown routes.
 ├── client/                 # React frontend
 │   ├── src/
 │   │   ├── components/      # UI components
-│   │   ├── services/        # API client (aggregated loader)
+│   │   ├── services/        # API client (content, warm-up, contact)
 │   │   └── test/            # Vitest tests
 │   └── Dockerfile
 ├── server/                 # Hono backend
@@ -105,8 +107,8 @@ each route's generated HTML and use `404.html` for unknown routes.
 │   │   ├── index.ts         # app bootstrap (cors, compress, routes)
 │   │   ├── config.ts        # env config
 │   │   ├── db/              # schema, client, migrate, seed
-│   │   ├── lib/             # cache, auth, mailer, sanitize, queries, serialize
-│   │   ├── routes/          # portfolio, contact, admin (auth)
+│   │   ├── lib/             # cache, auth, mailer, sanitize, content mapping
+│   │   ├── routes/          # portfolio (content), contact
 │   │   └── admin/           # server-rendered CMS (hono/jsx)
 │   ├── drizzle/             # generated SQL migrations
 │   └── Dockerfile
@@ -120,16 +122,11 @@ each route's generated HTML and use `404.html` for unknown routes.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/health/` | Health check / keep-warm |
-| GET | `/api/portfolio/all/` | Aggregated payload (all sections in one call) |
-| GET | `/api/portfolio/projects/` | List projects (`?featured=true`, `?category=WEB`) |
-| GET | `/api/portfolio/skills/` | List skills |
-| GET | `/api/portfolio/tech-stack/` | List tech stack |
-| GET | `/api/portfolio/education/` | List education entries |
-| GET | `/api/portfolio/certifications/` | List certifications |
-| GET | `/api/portfolio/experience/` | List experience entries |
+| GET | `/api/portfolio/content/` | Everything the site renders, in one response |
 | POST | `/api/contact/` | Submit contact form (5/hr/IP) |
-| POST | `/api/admin/login/` | Admin login (JWT cookie) |
-| GET | `/api/admin/status/` | Admin session status |
+
+The CMS lives at `/admin` (server-rendered; sign in at `/admin/login`, which
+sets an httpOnly JWT cookie).
 
 ## 🔒 Environment Variables (`server/.env`)
 

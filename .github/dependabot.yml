@@ -10,6 +10,11 @@ updates:
     groups:
       server-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types must match the Node version the server runs (render.yaml,
+      # Dockerfile, CI); raise them together with the runtime, by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /client

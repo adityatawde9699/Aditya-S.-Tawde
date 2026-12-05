@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@neondatabase/serverless": "^0.10.4",
+    "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.4",

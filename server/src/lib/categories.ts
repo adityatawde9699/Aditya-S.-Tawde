@@ -27,3 +27,11 @@ export const FIGURE_OPTIONS = ['screen', 'diagram', 'screen-only', 'diagram-only
 
 /** How a live link is offered: as is, with a sign-in note, or not at all. */
 export const LIVE_ACCESS = ['open', 'sign-in', 'hidden'] as const;
+
+/** How far along a feature or plan is, so nothing planned reads as finished. */
+export const WORK_STATES = ['built', 'progress', 'planned', 'research'] as const;
+/** What a case-study picture is, so a concept never reads as a real screen. */
+export const IMAGE_KINDS = ['screenshot', 'chart', 'concept', 'video'] as const;
+export const IMAGE_PLACES = ['half', 'wide', 'before', 'after'] as const;
+/** One muted colour for a case study; empty keeps it black and white. */
+export const ACCENTS = ['', 'amber', 'sage', 'blue', 'clay', 'violet'] as const;

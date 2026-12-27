@@ -249,6 +249,24 @@ describe('CMS create', () => {
   });
 });
 
+describe('CMS case study fields', () => {
+  it('saves the lists as typed and explains their format in the form', async () => {
+    await post('/admin/projects', { ...validProject, flow: 'Document\nPlan', flowDetails: 'Plan | Plans the words.', features: 'Reader | Built', accent: 'sage' });
+    expect(db.writes[0].values).toMatchObject({ flowDetails: [{ step: 'Plan', text: 'Plans the words.' }], features: [{ text: 'Reader', state: 'built' }], accent: 'sage', gallery: [], results: [] });
+    db.rows = [{ id: 7, ...validProject, features: [{ text: 'Reader <b>', state: 'progress' }], codeSnippet: '  a < b' }];
+    const html = await (await get('/admin/projects/7/edit')).text();
+    expect(html).toContain('Reader &lt;b&gt; | In progress');
+    expect(html).toContain('  a &lt; b');
+    expect(html).toContain('State (optional)'.toLowerCase());
+  });
+  it('refuses an explanation for a step that is not in the flow', async () => {
+    const res = await post('/admin/projects', { ...validProject, flow: 'Document', flowDetails: 'Dokument | Typo' });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain('“Dokument” is not one of the system flow steps.');
+    expect(db.writes).toHaveLength(0);
+  });
+});
+
 describe('CMS introduction', () => {
   const intro = { hero: 'Hello', focus: 'RAG\n\nNLP', workStatement: 'One line.', workSubtitle: 'Habits' };
   it('opens the one form, keeping the saved message', async () => {

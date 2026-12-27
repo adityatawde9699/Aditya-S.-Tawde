@@ -67,10 +67,30 @@ export const projects = pgTable('projects', {
   screenCaption: text('screen_caption').notNull().default(''),
   // Which figures show, and which comes first; see FIGURE_OPTIONS in lib/categories.ts.
   figures: varchar('figures', { length: 20 }).notNull().default('screen'),
+  // Case study page. Every field is optional; the page hides what is empty.
+  statement: text('statement').notNull().default(''),
+  overview: text('overview').notNull().default(''),
+  features: jsonb('features').$type<CaseFeature[]>().notNull().default([]),
+  results: jsonb('results').$type<CaseResult[]>().notNull().default([]),
+  challenges: jsonb('challenges').$type<CaseChallenge[]>().notNull().default([]),
+  lessons: jsonb('lessons').$type<string[]>().notNull().default([]),
+  future: jsonb('future').$type<CaseFeature[]>().notNull().default([]),
+  flowDetails: jsonb('flow_details').$type<CaseStep[]>().notNull().default([]),
+  gallery: jsonb('gallery').$type<CaseImage[]>().notNull().default([]),
+  codeSnippet: text('code_snippet').notNull().default(''),
+  codeCaption: text('code_caption').notNull().default(''),
+  accent: varchar('accent', { length: 20 }).notNull().default(''),
   sourceNote: varchar('source_note', { length: 100 }).notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Parts of a case study that are lists; see CASE_ROWS in lib/categories.ts for the allowed values. */
+export type CaseFeature = { text: string; state: string };
+export type CaseResult = { value: string; label: string; method: string };
+export type CaseChallenge = { problem: string; tried: string; fix: string };
+export type CaseStep = { step: string; text: string };
+export type CaseImage = { url: string; kind: string; alt: string; caption: string; place: string };
 
 /** Many-to-many join between projects and tech stacks. */
 export const projectTechStacks = pgTable(

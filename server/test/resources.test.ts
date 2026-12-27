@@ -13,6 +13,9 @@ describe('coerceField', () => {
     expect(coerceField(f('boolean'), undefined)).toBe(false);
     expect(coerceField(f('date'), '2026-01-31')).toBe('2026-01-31');
     expect(coerceField(f('url'), 'https://example.com')).toBe('https://example.com');
+    expect(coerceField(f('image'), ' /images/screens/sonara.webp ')).toBe('/images/screens/sonara.webp');
+    expect(coerceField(f('image'), 'https://example.com/a.png')).toBe('https://example.com/a.png');
+    expect(coerceField(f('image'), '')).toBe('');
     expect(coerceField(f('select', { options: ['A', 'B'] }), 'B')).toBe('B');
   });
 
@@ -22,6 +25,10 @@ describe('coerceField', () => {
     ['date', 'yesterday', {}],
     ['url', 'javascript:alert(1)', {}],
     ['url', '//evil.test', {}],
+    ['image', 'javascript:alert(1)', {}],
+    ['image', '//evil.test/a.png', {}],
+    ['image', 'http://example.com/a.png', {}],
+    ['image', 'https://example.com/a b.png', {}],
     ['select', 'C', { options: ['A', 'B'] }],
     ['text', '   ', { required: true }],
   ] as const)('rejects bad %s input %j', (type, raw, extra) => {

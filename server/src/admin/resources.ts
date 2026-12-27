@@ -4,9 +4,11 @@ import {
   education,
   experiences,
   projects,
+  siteIntro,
   skills,
+  workHabits,
 } from '../db/schema.js';
-import { CATEGORY_LABELS, PROJECT_CATEGORIES } from '../lib/categories.js';
+import { CATEGORY_LABELS, FIGURE_OPTIONS, LIVE_ACCESS, PROJECT_CATEGORIES } from '../lib/categories.js';
 
 /**
  * Declarative descriptors that drive the generic CMS CRUD UI. Each field maps
@@ -22,6 +24,7 @@ export type FieldType =
   | 'select'
   | 'date'
   | 'url'
+  | 'image' // https:// link or a path on the site
   | 'json'
   | 'lines' // string[] edited as one item per line
   | 'slug';
@@ -43,11 +46,38 @@ export type Resource = {
   fields: Field[];
   listColumns: string[];
   hasTechStack?: boolean; // projects only — M2M tech stack editor
+  singleton?: boolean; // one row, edited as a single form
   readOnly?: boolean; // contact inbox
   orderBy?: string; // column property to order the list by
 };
 
 export const RESOURCES: Record<string, Resource> = {
+  introduction: {
+    slug: 'introduction',
+    label: 'Introduction',
+    table: siteIntro,
+    singleton: true,
+    listColumns: [],
+    fields: [
+      { key: 'hero', label: 'Hero introduction', type: 'textarea', required: true, help: 'The paragraph under your name at the top of the home page.' },
+      { key: 'focus', label: 'Focus', type: 'lines', help: 'One per line, shown at the bottom of the hero. Leave empty to hide the list.' },
+      { key: 'workStatement', label: 'How I work: large sentence', type: 'textarea', help: 'Leave empty to hide it.' },
+      { key: 'workSubtitle', label: 'How I work: note beside the heading', type: 'text' },
+    ],
+  },
+  habits: {
+    slug: 'habits',
+    label: 'How I work',
+    table: workHabits,
+    orderBy: 'order',
+    listColumns: ['title', 'detail', 'order', 'isVisible'],
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', required: true, help: 'e.g. Build systems' },
+      { key: 'detail', label: 'Text', type: 'textarea', required: true, help: 'One or two sentences.' },
+      { key: 'order', label: 'Order', type: 'number', help: 'Four fit on one line.' },
+      { key: 'isVisible', label: 'Visible', type: 'boolean' },
+    ],
+  },
   projects: {
     slug: 'projects',
     label: 'Projects',
@@ -65,6 +95,7 @@ export const RESOURCES: Record<string, Resource> = {
       { key: 'techList', label: 'Tech stack', type: 'lines', help: 'One technology per line, in display order.' },
       { key: 'githubLink', label: 'GitHub link', type: 'url' },
       { key: 'liveLink', label: 'Live / demo link', type: 'url' },
+      { key: 'liveAccess', label: 'Live link: visitors', type: 'select', options: [...LIVE_ACCESS], optionLabels: { open: 'Can open it straight away', 'sign-in': 'Need to sign in first', hidden: 'Hide the link for now' }, help: 'Hiding keeps the address here, e.g. while a demo is down.' },
       { key: 'blogLink', label: 'Blog post link (optional)', type: 'url', help: 'A post about this project, e.g. on https://coffeenme.vercel.app/. Shown as "Read the blog post" on the site. Leave empty if there is none.' },
       { key: 'sourceNote', label: 'Note when there is no GitHub link', type: 'text', help: 'e.g. Source unavailable' },
       { key: 'subtitle', label: 'Case study: subtitle', type: 'text' },
@@ -73,9 +104,14 @@ export const RESOURCES: Record<string, Resource> = {
       { key: 'problem', label: 'Case study: problem', type: 'textarea' },
       { key: 'system', label: 'Case study: system', type: 'textarea' },
       { key: 'built', label: 'Case study: what was built', type: 'textarea' },
-      { key: 'notes', label: 'Case study: key notes', type: 'lines', help: 'One per line.' },
+      { key: 'notes', label: 'Case study: key notes', type: 'lines', help: 'One per line. A line that starts with a number, e.g. "94.75% recorded test accuracy", is shown as a large result; the first one leads on the home page.' },
       { key: 'flow', label: 'Case study: system flow steps', type: 'lines', help: 'One step per line, in order.' },
-      { key: 'visual', label: 'Case study: diagram', type: 'select', options: ['runtime', 'classification', 'finance', 'planner', 'lunar', 'map', 'support', 'reader'] },
+      { key: 'role', label: 'Case study: your role', type: 'textarea', help: 'What you did, e.g. "Solo project" or "Team of 4: I built the matching pipeline". Leave empty to hide it.' },
+      { key: 'figures', label: 'Case study: figures', type: 'select', options: [...FIGURE_OPTIONS], optionLabels: { screen: 'Screenshot first, diagram second', diagram: 'Diagram first, screenshot second', 'screen-only': 'Screenshot only', 'diagram-only': 'Diagram only' }, help: 'Only what exists is shown: the diagram needs system flow steps, the screenshot needs an image.' },
+      { key: 'screenUrl', label: 'Case study: screenshot', type: 'image', help: 'An https:// image link, or a file on the site such as /images/screens/sonara.webp. Best at 1600 × 1012 pixels; other shapes are fitted inside that frame. Leave empty for none.' },
+      { key: 'screenAlt', label: 'Case study: screenshot description', type: 'text', help: 'What the image shows, for people using a screen reader.' },
+      { key: 'screenCaption', label: 'Case study: screenshot caption', type: 'text', help: 'Shown under the image. Say so if the data in it is sample data.' },
+      { key: 'visual', label: 'Case study: diagram', type: 'select', options: ['runtime', 'classification', 'finance', 'planner', 'lunar', 'map', 'support', 'reader'], optionLabels: { runtime: 'Steps from top to bottom', classification: 'Steps that narrow to a result', finance: 'Stack of entries', planner: 'Staggered steps', lunar: 'Linked pairs of steps', map: 'Stops along a route', support: 'Two-way steps', reader: 'Lines read one by one' }, help: 'Only the drawing style. Everything written in it comes from "system flow steps" above.' },
       { key: 'detail', label: 'Case study: diagram caption', type: 'text' },
       { key: 'caseChallenge', label: 'Case study page: challenge', type: 'textarea' },
       { key: 'caseApproach', label: 'Case study page: design approach', type: 'textarea' },
@@ -169,7 +205,7 @@ export const RESOURCES: Record<string, Resource> = {
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'focus', label: 'Focus', type: 'text', help: 'e.g. Computer vision' },
       { key: 'status', label: 'Status', type: 'text', help: 'e.g. Building, Learning' },
-      { key: 'projectSlug', label: 'Linked project URL id', type: 'slug', help: 'Optional; links to that case study.' },
+      { key: 'projectSlug', label: 'Linked project URL id', type: 'slug', help: 'Marks that project as being worked on now. Leave empty for something you are learning; it is then named below the project list.' },
       { key: 'order', label: 'Order', type: 'number' },
       { key: 'isVisible', label: 'Visible', type: 'boolean' },
     ],
@@ -222,6 +258,12 @@ export function coerceField(field: Field, raw: string | undefined): unknown {
     case 'url':
       if (value !== '' && !SAFE_URL_RE.test(value)) {
         throw new FieldError(field, 'must start with http://, https://, mailto: or /.');
+      }
+      return value;
+    case 'image':
+      // The site is served over https, so a plain http image would be blocked.
+      if (value !== '' && !/^(https:\/\/[^\s/]|\/(?![/\\]))\S*$/i.test(value)) {
+        throw new FieldError(field, 'must start with https:// or / and contain no spaces.');
       }
       return value;
     case 'lines':

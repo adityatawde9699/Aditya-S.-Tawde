@@ -1,53 +1,103 @@
 {
   "version": 1,
+  "intro": {
+    "hero": "I’m a B.Tech AI & Data Science student at JNEC, MGM University. I build LLM applications, retrieval-augmented generation systems, and supervised machine-learning projects with working interfaces.",
+    "focus": [
+      "Generative AI",
+      "RAG / LLMs",
+      "NLP classification",
+      "Machine learning",
+      "Full-stack apps"
+    ],
+    "workSubtitle": "Four habits behind every project",
+    "workStatement": "From a model in a notebook to software someone can use."
+  },
+  "habits": [
+    {
+      "title": "Build systems",
+      "detail": "Think in data flows, boundaries, and failure modes. The interface is one part of the system."
+    },
+    {
+      "title": "Evaluate the method",
+      "detail": "Compare baselines, use cross-validation, and report held-out results with their dataset context."
+    },
+    {
+      "title": "Engineer for constraints",
+      "detail": "Design around memory, compute, connectivity, and privacy. Constraints shape the architecture."
+    },
+    {
+      "title": "Ship → measure → iterate",
+      "detail": "Make it work, inspect its behavior, and improve it with evidence."
+    }
+  ],
   "featured": [
     {
       "id": "amadeus-ai",
       "category": "GENERATIVE_AI",
       "title": "Amadeus AI",
-      "subtitle": "Local-first AI assistant with LangGraph and hybrid retrieval",
-      "categoryDisplay": "Generative AI / RAG",
+      "subtitle": "A persistent, local-first autonomous AI runtime that combines intelligent orchestration, long-term memory, hybrid retrieval, and secure tool execution.",
+      "categoryDisplay": "Agentic AI / Local-First AI / AI Infrastructure",
       "status": "Iterating",
-      "problem": "An assistant needs more than a chat window: it needs tools, durable state, and boundaries around what it can execute.",
-      "system": "LangGraph coordinates planning and tool execution across FastAPI, Telegram, and CLI transports. It can run local GGUF models or configured provider fallbacks, with SQLite graph checkpoints, persistent memory, and tool-permission checks.",
-      "built": "Headless agent runtime, provider routing, plugin tools, permission and approval controls, and persistent episodic and semantic memory.",
+      "problem": "Most AI assistants are fundamentally stateless interfaces built around conversations. They struggle to maintain execution continuity, reliably interact with external systems, retrieve relevant information from large workspaces, and enforce meaningful boundaries around autonomous actions. Amadeus addresses these limitations through a persistent agent runtime designed around controllable autonomy, local inference, and explicit execution policies.",
+      "system": "Amadeus uses LangGraph to orchestrate planning, tool execution, observation, and reflection through a resumable execution graph. A shared service powers FastAPI, Telegram, and CLI interfaces. Its hybrid inference architecture prioritizes local GGUF models through llama.cpp, with configurable Groq and Gemini fallbacks. SQLite-backed checkpoints preserve execution state, while Turbovec, BM25, and dense retrieval provide persistent memory and workspace search. Redis supports distributed state and usage tracking. A fail-closed policy engine controls tool permissions and approval requirements.",
+      "built": "A headless autonomous agent runtime featuring multi-provider LLM routing, LangGraph execution orchestration, a modular plugin and tool ecosystem, persistent episodic and semantic memory, hybrid workspace retrieval, an LLM-free intent router, and a permission-controlled execution environment.",
       "techStack": [
         "Python",
         "FastAPI",
         "LangGraph",
         "llama.cpp",
         "SQLite",
+        "SQLAlchemy",
         "Turbovec",
         "Redis",
-        "Docker"
+        "ONNX Runtime",
+        "BM25",
+        "PostgreSQL",
+        "Docker",
+        "Telegram Bot API"
       ],
       "notes": [
-        "SQLite graph checkpoints",
-        "BM25 + dense retrieval with RRF",
-        "LLM-free routing for simple requests",
-        "Permission-gated tools"
+        "LangGraph-based resumable execution",
+        "SQLite-backed execution checkpoints",
+        "Hybrid BM25 and dense retrieval with Reciprocal Rank Fusion",
+        "Local-first GGUF inference through llama.cpp",
+        "Configurable Groq and Gemini fallbacks",
+        "Turbovec-powered semantic memory",
+        "LLM-free intent and tool routing",
+        "Permission-gated tool execution",
+        "Plugin-based extensibility",
+        "Docker-isolated code execution",
+        "Multi-transport architecture: FastAPI, Telegram, CLI",
+        "Offline-capable local inference and memory"
       ],
       "flow": [
-        "Client",
-        "Transport",
-        "Agent runtime",
-        "Plan",
-        "Tools",
-        "Memory",
+        "Client Interface",
+        "Transport Layer",
+        "Intent Recognition",
+        "Agent Runtime",
+        "LangGraph Planning",
+        "Tool Policy Evaluation",
+        "Tool Execution",
+        "Memory and Retrieval",
         "Observation",
         "Reflection",
         "Response"
       ],
-      "detail": "SQLite checkpointing · hybrid workspace retrieval · configurable local/cloud providers",
+      "detail": "Amadeus execution architecture: from incoming requests through intelligent routing, policy-controlled execution, persistent memory, and response generation.",
       "visual": "runtime",
-      "seoDescription": "Amadeus AI: a LangGraph assistant with hybrid BM25/dense retrieval, SQLite checkpoints, local/cloud LLM routing and permission-gated tools. By Aditya S. Tawde.",
+      "seoDescription": "Amadeus AI is a local-first autonomous agent runtime featuring LangGraph, hybrid retrieval, persistent memory, llama.cpp, and secure tool execution- By Aditya S. Tawde",
       "githubLink": "https://github.com/adityatawde9699/Amadeus-AI",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": "https://coffeenme.vercel.app/article/from-side-project-to-daily-companion-building-amadeus-ai",
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
-        "challenge": "A useful agent runtime has to survive beyond a single prompt. It must keep execution state, recover after failures, and make tool access explicit so autonomy does not become unbounded execution.",
-        "approach": "Amadeus models a task as a persistent LangGraph execution rather than a disposable chat turn. The graph can plan, call tools, inspect results, reflect, and resume; the policy layer evaluates tool risk and applies graduated permissions that fail closed.",
-        "implementation": "A shared service sits behind FastAPI, Telegram, and CLI transports. Model routing can start with local GGUF inference and fall back to configured Groq or Gemini providers. SQLite-backed LangGraph checkpoints preserve execution state. Turbovec with SQLite payload storage supports long-term memory; workspace retrieval combines BM25 and dense ranking through reciprocal rank fusion (RRF). Redis tracks provider usage, and circuit breakers handle provider failures. Tools load as plugins instead of being embedded in the orchestration core. An LLM-free intent router sends simple requests straight to a tool: on 70 held-out requests it chose the right category 94.3% of the time, and it completed 53 of 61 single-tool requests without calling a model.",
-        "boundaries": "Local-only mode disables cloud providers. Redis and the vector store are optional. The Docker code sandbox is disabled by default; when the required sandbox is unavailable, the runtime refuses untrusted code execution. The recorded evaluations are small (70 routing requests, 25 retrieval queries, 22 agent tasks) and measure components, not end-user outcomes."
+        "challenge": "An autonomous assistant must operate beyond individual conversations. It needs durable execution state, reliable recovery mechanisms, relevant contextual retrieval, and controlled access to external tools. The challenge was to build an architecture that supports meaningful autonomy without sacrificing privacy, security, or execution transparency.",
+        "approach": "Amadeus treats each task as a structured, persistent LangGraph execution rather than a disposable chat interaction. Its Clean Architecture separates domain logic, orchestration, infrastructure, and transport interfaces. Local inference is prioritized, with optional cloud-provider fallbacks. A dedicated policy engine evaluates tool risk and permission requirements before execution, following a fail-closed approach. Hybrid retrieval combines lexical and semantic search using Reciprocal Rank Fusion, while an LLM-free routing layer handles straightforward requests without unnecessary model inference.",
+        "implementation": "I developed a shared autonomous agent runtime exposed through FastAPI, Telegram, and CLI interfaces.\r\n\r\nThe orchestration layer uses LangGraph to manage planning, tool execution, observation, and reflection. The inference layer integrates llama.cpp for local GGUF models, with configurable Groq and Gemini providers.\r\n\r\nSQLite provides the default lightweight persistence and LangGraph checkpoint backend, while PostgreSQL is available for scalable deployments. Turbovec supports vector-based memory, and BM25 combined with dense retrieval enables hybrid workspace search.\r\n\r\nThe runtime includes a modular plugin architecture, more than 70 built-in tools, graduated permission profiles, human approval mechanisms, and an optional Docker-based execution sandbox.\r\n\r\nAn additional engineering focus was reducing unnecessary LLM calls. The LLM-free routing system uses lightweight classifiers and deterministic argument extraction to directly execute suitable requests.\r\n\r\nIn the documented held-out evaluation, the routing classifier achieved 96% category accuracy across 75 requests. Additionally, 83.6% of tool requests completed without an LLM call.",
+        "boundaries": "Amadeus is actively evolving, with several architectural components independently evaluated.\r\n\r\nLocal-only mode disables cloud providers, allowing private inference and memory operations. Redis and PostgreSQL are optional for deployments that do not require distributed state. The Docker execution sandbox is disabled by default and refuses untrusted code execution when the required isolation environment is unavailable.\r\n\r\nEvaluation results currently cover individual components rather than comprehensive end-user performance. Routing, retrieval, and agent tool-selection have separate evaluation datasets, so their results should not be interpreted as proof of production-level reliability.\r\n\r\n"
       }
     },
     {
@@ -91,6 +141,11 @@
       "seoDescription": "Sonara: a local document-to-speech desktop reader built with Tauri, Rust, React and Python, with Piper and Kokoro voices, OCR and cited hybrid retrieval. By Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/Sonara",
       "liveLink": "https://adityatawde9699.github.io/Sonara/",
+      "liveAccess": "open",
+      "blogLink": "https://coffeenme.vercel.app/article/building-sonara-local-document-reader",
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "A reader that speaks documents has to start quickly, keep its place, and say text the way a person would: read literally, “Fig. 3”, “pp. 10–12” and “5 km” sound wrong. It also has to run on an ordinary laptop without sending documents to a server.",
         "approach": "Sonara separates what is shown from what is spoken. Extraction keeps each block’s text and position; a deterministic narration planner builds a spoken layer (abbreviations, units, numbers, years) with offsets back to the source, so highlighting and seeking stay aligned. Speech is synthesized passage by passage, so listening starts after the first one, and a content-addressed cache avoids repeating work.",
@@ -135,6 +190,11 @@
       "seoDescription": "Fake Review Detection: TF-IDF and LinearSVC NLP pipeline with 94.75% recorded accuracy on 1,142 held-out reviews and a Streamlit interface. By Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/fake-review-system",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "Fake-review detection is a binary NLP classification problem. A useful implementation needs consistent labels, a text-processing pipeline, and evaluation beyond a single demonstration review.",
         "approach": "Data preparation removes empty and duplicate raw text, standardizes Fake/Genuine labels, and applies NLTK cleaning. A stratified 80/20 split precedes a five-fold cross-validation search over TF-IDF settings and Logistic Regression/LinearSVC hyperparameters, scored by macro-F1.",
@@ -181,6 +241,11 @@
       "seoDescription": "Industrial Equipment Failure Prediction: Random Forest classification on synthetic AI4I data, with 85.29% recorded failure recall. Project by Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/indus",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "The synthetic UCI AI4I 2020 dataset contains 10,000 rows and 339 failures. A classifier can appear accurate while missing failures, so recall, precision, and average precision need to accompany the headline result.",
         "approach": "The pipeline removes identifiers and failure-mode columns from model inputs, creates sensor-derived features, and compares candidate estimators with stratified cross-validation and class-imbalance handling. Randomized search and out-of-fold training predictions determine the model and threshold.",
@@ -228,6 +293,11 @@
       "seoDescription": "Ledger: a FastAPI and React finance application with Gemini receipt extraction, rules and LLM categorization, provider fallback and streamed chat.",
       "githubLink": "https://github.com/adityatawde9699/Ledger",
       "liveLink": "https://ledger-beta-two.vercel.app/",
+      "liveAccess": "sign-in",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "Personal finance data is spread across transactions, accounts, receipts, budgets, and investments. AI features can help interpret that data, but core record-keeping should not disappear when a provider is unavailable.",
         "approach": "Ledger combines deterministic finance workflows with optional AI services. Categorization checks user overrides, keyword rules, and a normalized exact-match LRU cache before falling back to an LLM. Gemini image input extracts receipt details; provider fallback and streamed chat augment those workflows. The UI makes provider use explicit rather than treating generated advice as authoritative.",
@@ -272,6 +342,11 @@
       "seoDescription": "Cognate: a Tauri, React and Rust desktop planner with deterministic scheduling, SQLite persistence and optional AI assistance. Project by Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/Cognate",
       "liveLink": "https://adityatawde9699.github.io/Cognate/",
+      "liveAccess": "open",
+      "blogLink": "https://coffeenme.vercel.app/article/building-cognate-local-first-ai-planne",
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "A schedule needs to adapt when tasks slip or meetings appear, while remaining predictable and usable offline. Putting the planner itself behind an LLM would make the core schedule difficult to reproduce or inspect.",
         "approach": "Cognate keeps scheduling deterministic in Rust. Tasks are placed as time blocks against deadlines, priority, duration, energy, and meetings; disruptions trigger a reflow with a rationale. AI remains an advisor, so planning still works without a model.",
@@ -316,6 +391,11 @@
       "seoDescription": "LunaMatch: a lunar-image registration prototype using OpenCV, optional learned feature matchers and RANSAC verification. Project by Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/LunaMatch",
       "liveLink": "https://lunamatchsih.vercel.app",
+      "liveAccess": "open",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "Images of the same lunar terrain can differ in illumination, viewpoint, scale, resolution, and sensor modality. A matcher may find visually similar points that do not form a geometrically consistent transformation.",
         "approach": "The pipeline normalizes supported products into a shared image representation, proposes correspondences with classical or optional learned matchers, and checks those matches with affine or homography RANSAC. Grid selection and local sub-pixel refinement are available after geometric verification.",
@@ -362,6 +442,11 @@
       "seoDescription": "ClimaX: environmental observations, spatial risk assessment and incident-response workflows built with FastAPI, Next.js, PostGIS and Redis.",
       "githubLink": "https://github.com/adityatawde9699/ClimaX",
       "liveLink": "https://climaxevs.vercel.app",
+      "liveAccess": "open",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "Environmental observations, citizen reports, risk signals, and response actions need a shared operational path. Storing observations alone does not show whether a risk was investigated or mitigated.",
         "approach": "ClimaX models the response lifecycle explicitly: an assessment can create an incident, and interventions move it through investigation, dispatch, mitigation, and resolution. Spatial records live in PostGIS; Redis is used as a best-effort cache. Provider integrations sit outside the domain services.",
@@ -405,6 +490,11 @@
       "seoDescription": "NeuroX: an Android cognitive-support prototype with offline Room storage, FastAPI synchronization and a React caregiver dashboard. By Aditya S. Tawde.",
       "githubLink": "https://github.com/adityatawde9699/NeuroX",
       "liveLink": "https://neuroxcare.vercel.app",
+      "liveAccess": "hidden",
+      "blogLink": null,
+      "role": "",
+      "screen": null,
+      "figures": "screen",
       "caseStudy": {
         "challenge": "A cognitive-support tool for older adults must account for regional-language needs, intermittent connectivity, and caregiver coordination. Health-related interfaces also need a clear boundary between supportive features and clinical claims.",
         "approach": "NeuroX pairs an offline-first Android patient app with a caregiver dashboard and a role-checked API. Activity difficulty changes deterministically from recent completion, accuracy, and response-time history rather than presenting an opaque model score.",
@@ -428,6 +518,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/SwarmGuard",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -446,6 +538,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/CardioAI",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -464,6 +558,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/FlowSyncAI",
       "liveLink": "https://flowsyncaiseva.vercel.app",
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -482,6 +578,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/Coffee-n-me",
       "liveLink": "https://coffee-n-me.vercel.app",
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -499,6 +597,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/arth-neeti-game",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -515,6 +615,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/Amadeus-chat",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -533,6 +635,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/System-32-Inter-View-AI",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -549,6 +653,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/LibraryPro",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -562,6 +668,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/NexusArena",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -576,6 +684,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/crystalreadymades.com",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -593,6 +703,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/Nirman",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -610,6 +722,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/ai_quest",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -628,6 +742,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/home",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -645,6 +761,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/interactive-portfolio-website",
       "liveLink": "https://adityatawde.netlify.app/",
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -662,6 +780,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/admission-system",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     },
     {
@@ -674,6 +794,8 @@
       ],
       "githubLink": "https://github.com/adityatawde9699/QueueBite",
       "liveLink": null,
+      "liveAccess": "open",
+      "blogLink": null,
       "sourceNote": ""
     }
   ],
@@ -985,6 +1107,14 @@
       "location": "MGM University / Chh. Sambhajinagar, India",
       "start": "June 2024",
       "end": ""
+    },
+    {
+      "degree": "Higher Secondary Certificate (HSC)",
+      "field": "Science",
+      "institution": "Rajarshi Shahu secondary and higher secondary vidyalaya pathri",
+      "location": "",
+      "start": "July 2021",
+      "end": "May 2023"
     }
   ]
 }

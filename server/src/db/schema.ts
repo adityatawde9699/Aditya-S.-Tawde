@@ -34,6 +34,8 @@ export const projects = pgTable('projects', {
   imageUrl: text('image_url'),
   githubLink: text('github_link'),
   liveLink: text('live_link'),
+  // Whether the live link shows, and how it is labelled; see LIVE_ACCESS in lib/categories.ts.
+  liveAccess: varchar('live_access', { length: 10 }).notNull().default('open'),
   // Optional write-up about the project (e.g. a post on the blog).
   blogLink: text('blog_link'),
   order: integer('order').notNull().default(0),
@@ -57,6 +59,14 @@ export const projects = pgTable('projects', {
   caseApproach: text('case_approach').notNull().default(''),
   caseImplementation: text('case_implementation').notNull().default(''),
   caseBoundaries: text('case_boundaries').notNull().default(''),
+  // What the owner did on the project, e.g. "Solo project". Hidden when empty.
+  role: text('role').notNull().default(''),
+  // A real screen of the project: https:// link or a path on the site.
+  screenUrl: text('screen_url').notNull().default(''),
+  screenAlt: text('screen_alt').notNull().default(''),
+  screenCaption: text('screen_caption').notNull().default(''),
+  // Which figures show, and which comes first; see FIGURE_OPTIONS in lib/categories.ts.
+  figures: varchar('figures', { length: 20 }).notNull().default('screen'),
   sourceNote: varchar('source_note', { length: 100 }).notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -139,6 +149,24 @@ export const currentWork = pgTable('current_work', {
   focus: varchar('focus', { length: 200 }).notNull().default(''),
   status: varchar('status', { length: 40 }).notNull().default(''),
   projectSlug: varchar('project_slug', { length: 100 }),
+  order: integer('order').notNull().default(0),
+  isVisible: boolean('is_visible').notNull().default(true),
+});
+
+/** The words around the projects. One row; the CMS edits it as a single form. */
+export const siteIntro = pgTable('site_intro', {
+  id: serial('id').primaryKey(),
+  hero: text('hero').notNull().default(''),
+  focus: jsonb('focus').$type<string[]>().notNull().default([]),
+  workSubtitle: varchar('work_subtitle', { length: 200 }).notNull().default(''),
+  workStatement: text('work_statement').notNull().default(''),
+});
+
+/** The points under "How I work". */
+export const workHabits = pgTable('work_habits', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 100 }).notNull(),
+  detail: text('detail').notNull().default(''),
   order: integer('order').notNull().default(0),
   isVisible: boolean('is_visible').notNull().default(true),
 });

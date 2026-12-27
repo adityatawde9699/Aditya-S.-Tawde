@@ -1,22 +1,32 @@
-.links { display: flex; flex-wrap: wrap; gap: .75rem; }
-.links a { min-width: 150px; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .contactGrid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; margin-top: 3rem; padding-top: 3rem; border-top: var(--rule); }
 .note > span { display: block; margin-top: 1.5rem; }
-.note > p { font-size: 1.25rem; line-height: 1.5; max-width: 26ch; }
-.email { display: inline-block; margin-top: 1.25rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 500; letter-spacing: -.01em; border-bottom: 1px solid var(--border-strong); overflow-wrap: anywhere; transition: border-color var(--transition-fast); }
-.email:hover { border-color: var(--text-primary); }
+.lead > p { font-size: 1.25rem; line-height: 1.5; }
+/* Sized so the address fills the column on one line. */
+.email { display: block; width: fit-content; max-width: 100%; margin-top: 1.5rem; font-size: clamp(1.35rem, 6.4vw, 5.5rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; font-variation-settings: 'opsz' 60; overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 800ms var(--ease-out); }
+.email:is(:hover, :focus-visible) { background-size: 100% 2px; }
 .form { min-width: 0; display: grid; gap: 1.5rem; }
 .inputRow { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .field { display: grid; gap: .6rem; min-width: 0; }
 .field label { font-size: .875rem; color: var(--text-secondary); }
-.field input, .field textarea { width: 100%; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--border-strong); background: transparent; font-size: 1rem; min-height: 44px; }
+.field input, .field textarea { width: 100%; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--border-strong); background: linear-gradient(var(--text-primary), var(--text-primary)) left bottom / 0 2px no-repeat; font-size: 1rem; min-height: 44px; transition: background-size 320ms var(--ease-out); }
+.field :is(input, textarea):focus { background-size: 100% 2px; }
 .field textarea { resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: var(--text-secondary); }
 .field [aria-invalid=true] { border-bottom-color: var(--text-primary); }
 .error { font-size: .875rem; color: var(--text-primary); }
 .feedback { padding: 1rem; border: var(--rule); color: var(--text-primary); font-size: .9375rem; }
 .form > button { justify-self: start; }
+.copy { display: flex; margin-top: .75rem; padding: 0; border: 0; background-color: transparent; }
+.send { position: relative; overflow: clip; }
+.send::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--bg-primary); transform: scaleX(0); transform-origin: left; }
+.send[data-state="sent"]::after { transform: scaleX(1); transition: transform 500ms var(--ease-out); }
+@keyframes sending { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .send[data-state="sending"]::after { transform: none; animation: sending 1100ms var(--ease-in-out) infinite; }
+  .feedback, .error { animation: var(--motion-enter) 260ms var(--ease-out) both; }
+}
 /* Honeypot: off-screen (not display:none, which some bots skip) and out of the tab order. */
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 900px) { .contactGrid { gap: 3rem; } }
-@media (max-width: 640px) { .title { font-size: clamp(3.8rem, 14vw, 6rem); } .arrow { font-size: 4rem; right: 0; } .links a { flex: 1; min-width: calc(50% - .75rem); } .contactGrid { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; } .note > p { font-size: 1.25rem; line-height: 1.5; max-width: 26ch; } .inputRow { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .title { font-size: clamp(3.8rem, 14vw, 6rem); } .arrow { font-size: 4rem; right: 0; } .contactGrid { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; } .inputRow { grid-template-columns: 1fr; } }

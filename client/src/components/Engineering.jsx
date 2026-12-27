@@ -1,14 +1,14 @@
+import { Fragment } from 'react';
+import { useContent } from '../hooks/usePortfolio';
+import { hasWorkSection } from '../data/contentShape';
 import SectionHeader from './SectionHeader';
 import styles from './Engineering.module.css';
-const principles = [
-  ['Build systems', 'Think in data flows, boundaries, and failure modes. The interface is one part of the system.'],
-  ['Evaluate the method', 'Compare baselines, use cross-validation, and report held-out results with their dataset context.'],
-  ['Engineer for constraints', 'Design around memory, compute, connectivity, and privacy. Constraints shape the architecture.'],
-  ['Ship → measure → iterate', 'Make it work, inspect its behavior, and improve it with evidence.'],
-];
 export default function Engineering() {
-  return <section id="about" className={`lab-section ${styles.engineering}`} aria-labelledby="engineering-heading"><SectionHeader id="engineering-heading" title="How I work" subtitle="Four habits behind every project" />
-    <p className={styles.statement}>From a model in a notebook to software someone can use.</p>
-    <div className={styles.principles}>{principles.map(([title, copy]) => <article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div>
+  const content = useContent();
+  const { intro, habits } = content;
+  if (!hasWorkSection(content)) return null;
+  return <section id="about" className={"lab-section light-panel"} aria-labelledby="engineering-heading"><SectionHeader id="engineering-heading" title="How I work" subtitle={intro.workSubtitle} />
+    {intro.workStatement && <p className={styles.statement} style={{ '--words': intro.workStatement.split(/\s+/).length }}>{intro.workStatement.split(/\s+/).map((word, index) => <Fragment key={index}>{index > 0 && ' '}<span style={{ '--word': index }}>{word}</span></Fragment>)}</p>}
+    {habits.length > 0 && <div className={styles.principles} data-motion="stagger">{habits.map(({ title, detail }) => <article key={title}><h3>{title}</h3><p>{detail}</p></article>)}</div>}
   </section>;
 }

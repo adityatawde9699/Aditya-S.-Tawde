@@ -1,27 +1,40 @@
+import { useRef } from 'react';
+import { useContent } from '../hooks/usePortfolio';
+import usePointerMotion from '../hooks/usePointerMotion';
 import { RESUME_PATH } from '../config/social';
 import styles from './Hero.module.css';
 
-const focus = ['Generative AI', 'RAG / LLMs', 'NLP classification', 'Machine learning', 'Full-stack apps'];
-
 export default function Hero() {
-  return <section id="home" className={styles.hero} aria-labelledby="hero-heading">
+  const { intro, education, professionalCertification: certificate } = useContent();
+  const current = education.find(item => !item.end);
+  const facts = [current?.location, current?.start && `${current.start} – present`, certificate?.name].filter(Boolean);
+  const hero = useRef(null);
+  const work = useRef(null);
+  const resume = useRef(null);
+  usePointerMotion(hero);
+  usePointerMotion(work);
+  usePointerMotion(resume);
+  return <section ref={hero} id="home" className={styles.hero} aria-labelledby="hero-heading">
     <div className={styles.scene} aria-hidden="true">
       <picture>
         <source media="(max-width: 640px)" srcSet="/images/workstation/hero-mobile.webp" />
-        <img src="/images/workstation/hero.webp" alt="" width="1920" height="711" fetchPriority="high" decoding="async" />
+        <img src="/images/workstation/hero-back.webp" alt="" width="1920" height="711" fetchPriority="high" decoding="async" />
       </picture>
+      <span className={styles.chair}><img src="/images/workstation/hero-chair.webp" alt="" width="1920" height="711" loading="lazy" decoding="async" /></span>
+      <span className={styles.leaves}><img src="/images/workstation/hero-leaves.webp" alt="" width="1920" height="711" loading="lazy" decoding="async" /></span>
+      <span className={styles.light} />
     </div>
     <div className={styles.layout}>
       <div className={styles.identity}>
         <h1 id="hero-heading" className={styles.name}><span className={styles.line}><span>Aditya S.</span></span> <span className={styles.line}><span>Tawde</span></span></h1>
-        <p className={styles.copy}>I’m a B.Tech AI &amp; Data Science student at JNEC, MGM University. I build LLM applications, retrieval-augmented generation systems, and supervised machine-learning projects with working interfaces.</p>
+        {intro.hero && <p className={styles.copy}>{intro.hero}</p>}
         <div className={styles.actions}>
-          <a href="#projects" className="button">View my work</a>
-          <a href={RESUME_PATH} download className="button secondary">Download résumé <span aria-hidden="true">↓</span></a>
+          <a ref={work} data-magnetic href="#projects" className="button">View my work</a>
+          <a ref={resume} data-magnetic href={RESUME_PATH} target="_blank" rel="noopener" className="button secondary">Read résumé <span aria-hidden="true">↗</span></a>
         </div>
-        <p className={styles.metadata}>India / June 2024 – present / IBM Generative AI Engineering certified</p>
+        {facts.length > 0 && <p className={styles.metadata}>{facts.join(' / ')}</p>}
       </div>
     </div>
-    <div className={styles.focusLine}><span>Focus</span><ul>{focus.map(item => <li key={item}>{item}</li>)}</ul></div>
+    {intro.focus.length > 0 && <dl className={styles.focusLine}><div><dt>Focus</dt><dd><ul>{intro.focus.map(item => <li key={item}>{item}</li>)}</ul></dd></div></dl>}
   </section>;
 }

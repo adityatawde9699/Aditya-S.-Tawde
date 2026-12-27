@@ -8,16 +8,69 @@
 @keyframes maskRise { from { clip-path: inset(0 0 100% 0); transform: translateY(.35em); } to { clip-path: inset(0 0 -.2em 0); transform: translateY(0); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
+  /* Text arrives in about half a second so nobody waits to read; figures, the
+     hero and page changes keep their slower pace. */
   /* Section and case-study headings set like type being pulled up into place. */
-  .section-heading[data-motion-state="entered"] h2 { animation: maskRise 850ms cubic-bezier(.16, 1, .3, 1) both; }
-  .section-heading[data-motion-state="entered"] p { animation: fadeIn 700ms var(--ease-out) 250ms both; }
-  [data-motion][data-motion-state="entered"] > h3 { animation: maskRise 850ms cubic-bezier(.16, 1, .3, 1) both; }
-  [data-motion][data-motion-state="entered"] > :not(h3) { animation: fadeIn 700ms var(--ease-out) both; animation-delay: 200ms; }
+  .section-heading[data-motion-state="entered"] h2 { animation: maskRise var(--motion-text) cubic-bezier(.16, 1, .3, 1) both; }
+  .section-heading[data-motion-state="entered"] p { animation: fadeIn 400ms var(--ease-out) 80ms both; }
+  [data-motion][data-motion-state="entered"] > h3 { animation: maskRise var(--motion-text) cubic-bezier(.16, 1, .3, 1) both; }
+  [data-motion]:not([data-motion="stagger"])[data-motion-state="entered"] > :not(h3) { animation: fadeIn 400ms var(--ease-out) both; animation-delay: 60ms; }
+  /* Below-the-fold content waits for its entrance; useScrollMotion sets this state. */
+  [data-motion-state="waiting"] > * { opacity: 0; }
+  /* Lists arrive one item after another; long lists stop adding delay after eight. */
+  [data-motion="stagger"][data-motion-state="entered"] > * { animation: enter var(--motion-text) var(--ease-out) both; animation-delay: calc(var(--i, 7) * 30ms); }
+  [data-motion="stagger"] > :nth-child(1) { --i: 0; }
+  [data-motion="stagger"] > :nth-child(2) { --i: 1; }
+  [data-motion="stagger"] > :nth-child(3) { --i: 2; }
+  [data-motion="stagger"] > :nth-child(4) { --i: 3; }
+  [data-motion="stagger"] > :nth-child(5) { --i: 4; }
+  [data-motion="stagger"] > :nth-child(6) { --i: 5; }
+  [data-motion="stagger"] > :nth-child(7) { --i: 6; }
   .button > span, .text-link > span { transition: transform var(--transition-base) var(--ease-out); }
   .button:is(:hover, :focus-visible) > span, .text-link:is(:hover, :focus-visible) > span { transform: translate(3px, -2px); }
+  a[download]:is(:hover, :focus-visible) > span { transform: translateY(3px); }
+  .text-link:active { opacity: .7; }
+  /* Main buttons lean toward the mouse. translate keeps :active's transform free. */
+  .button[data-magnetic] { translate: calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px); }
+}
+
+/* Page transitions: pages stay separate documents and the browser animates between them. */
+.vt-title { width: fit-content; max-width: 100%; view-transition-name: var(--vt); }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: var(--motion-page); animation-timing-function: var(--ease-in-out); }
+  ::view-transition-old(root) { animation: pageOut 320ms ease-out both; }
+  ::view-transition-new(root) { animation: pageIn var(--motion-page) var(--ease-out) 160ms both; }
+  /* Filtering the archive only moves rows; the page around them holds still. */
+  :root[data-filtering]::view-transition-group(*) { animation-duration: 500ms; }
+  :root[data-filtering]::view-transition-old(root), :root[data-filtering]::view-transition-new(root) { animation: none; }
+  :root[data-filtering]::view-transition-old(root) { display: none; }
+  :root[data-filtering] .vt-title { view-transition-name: none; }
+}
+@keyframes pageOut { to { opacity: 0; transform: scale(.97); } }
+@keyframes pageIn { from { opacity: 0; transform: translateY(48px); } }
+
+/* The light panel opens from the text column to the full window, then closes into black. */
+@keyframes panelOpen { from { clip-path: inset(0 var(--panel-inset)); } to { clip-path: inset(0 0); } }
+@keyframes panelClose { from { clip-path: inset(0 0); } to { clip-path: inset(0 var(--panel-inset)); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .light-panel { --panel-inset: max(calc(var(--page-gutter) * .8), calc(50vw - var(--container-width) / 2)); animation: panelOpen linear both, panelClose linear forwards; animation-timeline: view(), view(); animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+    /* The last panel ends the page, so it stays open. */
+    .light-panel.light-panel-last { animation: panelOpen linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+
+/* Scroll-linked: section rules draw themselves as each section arrives. */
+@keyframes sectionRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lab-section::before { animation: sectionRule linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+  }
 }
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-motion-state="waiting"] > * { opacity: 1 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

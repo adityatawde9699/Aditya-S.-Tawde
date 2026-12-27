@@ -1,14 +1,11 @@
 /**
- * One content shape shared by the bundled fallback (projectData.js), the
- * build-time snapshot (content.generated.json) and the API (/portfolio/content/).
- * Plain JS with no Vite features so Node scripts can import it too.
+ * The shape of the site content the API returns from the database
+ * (/portfolio/content/), and its validation. The client holds no content of its
+ * own. Plain JS with no Vite features so Node scripts can import it too.
  */
-import {
-  ACTIVITIES, ARCHIVE_PROJECTS, CERTIFICATIONS, CURRENT_WORK, EDUCATION,
-  FEATURED_PROJECTS, PROFESSIONAL_CERTIFICATION, SKILLS_DATA,
-} from './projectData.js';
-
 export const CONTENT_VERSION = 1;
+/** Whether the home page has a "How I work" section. */
+export const hasWorkSection = content => Boolean(content.intro.workStatement || content.habits.length);
 export const PROJECT_CATEGORIES = [
   ['GENERATIVE_AI', 'Generative AI'],
   ['MACHINE_LEARNING', 'Machine learning'],
@@ -20,34 +17,44 @@ export const PROJECT_CATEGORIES = [
 ];
 const CATEGORY_IDS = PROJECT_CATEGORIES.map(([id]) => id);
 export const categoryLabel = id => PROJECT_CATEGORIES.find(([value]) => value === id)?.[1] || 'Full-stack apps';
+/** Which figures a case study shows; mirrors FIGURE_OPTIONS in server/src/lib/categories.ts. */
+export const FIGURE_OPTIONS = ['screen', 'diagram', 'screen-only', 'diagram-only'];
+/** The figures a project shows, in order: its CMS choice, limited to what it has. */
+export function figuresFor(project) {
+  const existing = ['screen', 'diagram'].filter(key => (key === 'screen' ? project.screen : project.flow.length));
+  const only = project.figures.endsWith('-only') && project.figures.replace('-only', '');
+  if (existing.includes(only)) return [only];
+  return project.figures === 'diagram' ? existing.reverse() : existing;
+}
+/** How a live link is offered; mirrors LIVE_ACCESS in server/src/lib/categories.ts. */
+const LIVE_ACCESS = ['open', 'sign-in', 'hidden'];
+/** The live link to show, with its label, or null. */
+export function liveLinkFor(project, label = 'Demo') {
+  if (!project.liveLink || project.liveAccess === 'hidden') return null;
+  return { href: project.liveLink, label: project.liveAccess === 'sign-in' ? `${label} (sign-in needed)` : label };
+}
 export const DIAGRAM_TYPES = ['runtime', 'classification', 'finance', 'planner', 'lunar', 'map', 'support', 'reader'];
 
-export function bundledContent() {
-  return {
-    version: CONTENT_VERSION,
-    featured: FEATURED_PROJECTS.map(p => ({
-      id: p.id, category: p.category, title: p.title, subtitle: p.subtitle, categoryDisplay: p.categoryDisplay, status: p.status,
-      problem: p.problem, system: p.system, built: p.built, techStack: [...p.techStack], notes: [...p.notes],
-      flow: [...p.flow], detail: p.detail, visual: p.visual, seoDescription: p.seoDescription,
-      githubLink: p.githubLink || null, liveLink: p.liveLink || null, blogLink: p.blogLink || null,
-      caseStudy: { challenge: '', approach: '', implementation: '', boundaries: '', ...p.caseStudy },
-    })),
-    archive: ARCHIVE_PROJECTS.map(p => ({
-      id: p.id, category: p.category, title: p.title, purpose: p.purpose, techStack: [...p.techStack],
-      githubLink: p.githubLink || null, liveLink: p.liveLink || null, blogLink: p.blogLink || null, sourceNote: p.sourceNote || '',
-    })),
-    skills: SKILLS_DATA.map(g => ({ title: g.title, badges: [...g.badges] })),
-    professionalCertification: { ...PROFESSIONAL_CERTIFICATION },
-    certifications: CERTIFICATIONS.map(c => ({ name: c.name, issuer: c.issuer, date: c.date || '', courses: c.courses || null, url: c.url || null })),
-    activities: ACTIVITIES.map(a => ({ ...a })),
-    currentWork: CURRENT_WORK.map(([name, focus, status, projectId]) => ({ name, focus, status, projectId: projectId || null })),
-    education: EDUCATION.map(e => ({ ...e })),
-  };
-}
+/** What the site starts from until the database content arrives. */
+export const EMPTY_CONTENT = {
+  version: CONTENT_VERSION, intro: { hero: '', focus: [], workSubtitle: '', workStatement: '' }, habits: [], featured: [], archive: [], skills: [], professionalCertification: null,
+  certifications: [], activities: [], currentWork: [], education: [],
+};
 
 const text = value => (typeof value === 'string' ? value : '');
 const list = value => (Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.trim()) : []);
 const link = value => (typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null);
+/** https:// image, or a path on this site (never //host). */
+const image = value => (typeof value === 'string' && /^(https:\/\/[^\s/]|\/(?![/\\]))\S*$/i.test(value) ? value : null);
+function figureFields(p) {
+  const url = image(p.screen?.url);
+  return {
+    role: text(p.role).trim(),
+    screen: url ? { url, alt: text(p.screen.alt), caption: text(p.screen.caption) } : null,
+    figures: FIGURE_OPTIONS.includes(p.figures) ? p.figures : 'screen',
+  };
+}
+const liveAccess = value => (LIVE_ACCESS.includes(value) ? value : 'open');
 /** ISO timestamp -> "YYYY-MM-DD" (sitemap lastmod); anything else -> null. */
 const isoDate = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value)) ? value.slice(0, 10) : null);
 const category = value => (CATEGORY_IDS.includes(value) ? value : 'FULL_STACK');
@@ -62,8 +69,9 @@ export function normalizeContent(raw) {
     techStack: list(p.techStack), notes: list(p.notes), flow: list(p.flow),
     detail: text(p.detail), visual: DIAGRAM_TYPES.includes(p.visual) ? p.visual : 'runtime',
     seoDescription: text(p.seoDescription) || `${p.title}: ${text(p.subtitle)}. By Aditya S. Tawde.`,
-    githubLink: link(p.githubLink), liveLink: link(p.liveLink), blogLink: link(p.blogLink),
+    githubLink: link(p.githubLink), liveLink: link(p.liveLink), liveAccess: liveAccess(p.liveAccess), blogLink: link(p.blogLink),
     updatedAt: isoDate(p.updatedAt) || undefined,
+    ...figureFields(p),
     caseStudy: {
       challenge: text(p.caseStudy?.challenge), approach: text(p.caseStudy?.approach),
       implementation: text(p.caseStudy?.implementation), boundaries: text(p.caseStudy?.boundaries),
@@ -73,10 +81,12 @@ export function normalizeContent(raw) {
   const professional = raw.professionalCertification;
   return {
     version: CONTENT_VERSION,
+    intro: { hero: text(raw.intro?.hero), focus: list(raw.intro?.focus), workSubtitle: text(raw.intro?.workSubtitle), workStatement: text(raw.intro?.workStatement).trim() },
+    habits: records(raw.habits).filter(h => text(h.title)).map(h => ({ title: h.title, detail: text(h.detail) })),
     featured,
     archive: records(raw.archive).filter(p => text(p.id) && text(p.title)).map(p => ({
       id: p.id, category: category(p.category), title: p.title, purpose: text(p.purpose), techStack: list(p.techStack),
-      githubLink: link(p.githubLink), liveLink: link(p.liveLink), blogLink: link(p.blogLink), sourceNote: text(p.sourceNote),
+      githubLink: link(p.githubLink), liveLink: link(p.liveLink), liveAccess: liveAccess(p.liveAccess), blogLink: link(p.blogLink), sourceNote: text(p.sourceNote),
     })),
     skills: records(raw.skills).filter(g => text(g.title)).map(g => ({ title: g.title, badges: list(g.badges) })),
     professionalCertification: professional && text(professional.name)

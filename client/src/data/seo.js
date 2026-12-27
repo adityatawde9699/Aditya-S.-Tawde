@@ -1,6 +1,7 @@
 import { INITIAL_CONTENT } from './content';
 
 const { featured: FEATURED_PROJECTS, archive: ARCHIVE_PROJECTS, certifications: CERTIFICATIONS, professionalCertification } = INITIAL_CONTENT;
+export const FEATURED = FEATURED_PROJECTS;
 const PROFESSIONAL = professionalCertification ? [professionalCertification] : [];
 
 export const SITE_URL = 'https://adityastawde.vercel.app';
@@ -10,7 +11,7 @@ export const PUBLIC_PATHS = ['/', '/archive', ...FEATURED_PROJECTS.map(project =
 
 /**
  * Last CMS edit for a public page as "YYYY-MM-DD" (sitemap <lastmod>), or
- * null when unknown (bundled fallback content carries no dates). The home and
+ * null when unknown (the test copy carries no dates). The home and
  * archive pages list every case study, so they change whenever any one does.
  */
 export function pageLastModified(path) {

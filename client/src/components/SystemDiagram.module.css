@@ -1,73 +1,83 @@
 .figure { min-width: 0; margin: 0; font-family: var(--font-mono); color: #CFCFCF; }
-.canvas { display: grid; place-items: center; min-height: 340px; padding: clamp(1.25rem, 2.5vw, 2.25rem); border: 1px solid var(--border-color); background: #0A0A0A; }
-.caption { padding: .875rem 0 0; font-family: var(--font-sans); font-size: .9375rem; line-height: 1.55; color: var(--text-secondary); max-width: 60ch; }
-.pipeline { display: flex; flex-wrap: wrap; gap: .7rem 1rem; padding: 1rem 0 0; margin: 0; list-style: none; border-top: 1px solid #303030; }
-.pipeline li { display: flex; gap: .4rem; font-size: .75rem; }
-.pipeline li span { color: #A0A0A0; }
-.flow { width: min(100%, 420px); padding: 0; margin: 0 auto; list-style: none; }
-.flow li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 0 .65rem; }
-.flowNumber { font-size: .75rem; color: #A0A0A0; }
-.flowNode, .flowActive { position: relative; display: grid; place-items: center; min-height: 32px; padding: .35rem .5rem; border: 1px solid #303030; font-size: .75rem; line-height: 1.45; text-align: center; color: #CFCFCF; }
-.flowActive { color: #FFFFFF; border-color: #A0A0A0; background: #222222; }
-.flowArrow { grid-column: 2; text-align: center; font-size: .75rem; line-height: 1.5; color: #A0A0A0; }
-.lunar { width: 100%; }
-.lunarFrames { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; height: clamp(200px, 22vw, 310px); }
-.lunarFrames > div { position: relative; overflow: hidden; border: 1px solid #303030; background: #000000; }
-.lunarFrames img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.18) brightness(.75); }
-.lunarFrames span { position: absolute; top: .5rem; left: .5rem; padding: .2rem .35rem; background: #000000; color: #FFFFFF; font-size: .75rem; }
-.lunarFrames svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lunarFrames line { stroke: #FFFFFF; stroke-width: .25; opacity: .8; }
-.lunarFrames circle { fill: #FFFFFF; }
-.miniFlow { margin: .9rem 0 0; padding-top: .9rem; border-top: 1px solid #303030; color: #CFCFCF; font-size: .75rem; line-height: 1.8; }
-.map { width: 100%; }
-.map svg { display: block; width: 100%; }
-.mapGrid path { fill: none; stroke: #222222; stroke-width: .7; stroke-dasharray: 2 5; }
-.contours path { fill: none; stroke: #303030; stroke-width: 1; }
-.route { fill: none; stroke: #CFCFCF; stroke-width: 1.2; stroke-dasharray: 4 5; }
-.mapNode circle:first-child { fill: none; stroke: #707070; stroke-width: .8; }
-.mapNode circle:nth-child(2) { fill: #E8E8E8; }
-.mapNode text, .mapLabel { fill: #A0A0A0; font: 9px var(--font-mono); }
-.mapLabel { font-size: 8px; }
-.planner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 2rem); }
-.planner .flow { padding-right: 1rem; border-right: 1px solid #303030; }
-.schedule { display: grid; gap: .5rem; font-size: .75rem; }
-.schedule > span { font-size: .75rem; letter-spacing: 0; }
-.schedule > div { display: flex; align-items: center; gap: .4rem; min-height: 42px; padding: .5rem .7rem; border: 1px solid #303030; }
-.schedule .scheduleActive { color: #FFFFFF; border-color: #707070; background: #222222; }
-.schedule small { font-size: .75rem; color: #A0A0A0; }
-.reader { display: grid; gap: .6rem; align-content: start; font-size: .75rem; }
-.reader > span { color: #A0A0A0; }
-.page { display: grid; gap: .45rem; padding: 1rem; border: 1px solid #303030; background: #000000; }
-.page i { display: block; height: 4px; background: #3A3A3A; }
-.passage { display: grid; gap: .45rem; margin: .15rem -.45rem; padding: .45rem; border: 1px solid #9A9A9A; }
-.passage i { background: #E8E8E8; }
-.spoken { display: grid; gap: .4rem; margin: 0; }
-.spoken div { display: grid; grid-template-columns: 4rem 1fr; gap: .5rem; padding: .45rem .7rem; border: 1px solid #303030; }
-.spoken dt { color: #A0A0A0; }
-.spoken dd { margin: 0; color: #E8E8E8; font-family: var(--font-mono); }
-.finance { width: 100%; padding: 0; margin: 0; list-style: none; }
-.finance li { position: relative; display: grid; grid-template-columns: 2rem 1fr 2rem; align-items: center; gap: .5rem; min-height: 54px; border-bottom: 1px solid #303030; font-size: .75rem; }
-.finance li:first-child { border-top: 1px solid #303030; }
-.finance strong { font-weight: 400; color: #E8E8E8; }
-.finance li > span:last-child { text-align: right; color: #A0A0A0; }
+.canvas { overflow: clip; display: grid; place-items: center; min-height: 340px; padding: clamp(1.25rem, 2.5vw, 2.25rem); border: 1px solid var(--border-color); background: #0A0A0A; }
+.canvas > * { width: 100%; }
 .compact .canvas { min-height: 220px; }
-@media (max-width: 640px) { .canvas { min-height: 250px; padding: 1rem; } .lunarFrames { height: 180px; gap: .35rem; } .lunarFrames span { top: .25rem; left: .25rem; font-size: .75rem; } .planner { grid-template-columns: 1fr; } .planner .flow { padding-right: 0; padding-bottom: 1rem; border-right: 0; border-bottom: 1px solid #303030; } .pipeline { display: grid; grid-template-columns: repeat(2, 1fr); } }
-@media (prefers-reduced-motion: no-preference) { .figure:global([data-motion-state="entered"]) .flow li, .figure:global([data-motion-state="entered"]) .finance li, .figure:global([data-motion-state="entered"]) .mapNode { animation: var(--motion-enter) var(--transition-reveal) var(--ease-out) both; animation-delay: calc(var(--motion-order, 0) * var(--motion-stagger)); } .figure:global([data-motion-state="entered"]) .lunarFrames line { stroke-dasharray: 1; animation: var(--motion-trace) var(--motion-diagram) var(--ease-out) both; animation-delay: calc(var(--motion-order, 0) * var(--motion-stagger)); } }
+.caption { padding: .875rem 0 0; font-family: var(--font-sans); font-size: .9375rem; line-height: 1.55; color: var(--text-secondary); max-width: 60ch; }
+.canvas ol { margin: 0 auto; padding: 0; list-style: none; font-size: .75rem; line-height: 1.45; }
+.canvas li { position: relative; }
+.canvas li strong { min-width: 0; font-weight: 400; color: #E8E8E8; overflow-wrap: anywhere; }
+.canvas li > span:first-child { color: #A0A0A0; }
 
-/* Looping figure motion: a signal walks the system flow while the figure is on screen. */
+.flow { max-width: 420px; }
+.flow li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: 0 .65rem; }
+.flowNode { position: relative; display: grid; place-items: center; min-height: 32px; padding: .35rem .5rem; border: 1px solid #303030; text-align: center; color: #CFCFCF; }
+.flowArrow { grid-column: 2; text-align: center; line-height: 1.5; color: #A0A0A0; }
+/* Each box is a little narrower than the one before it, whatever the number of steps. */
+.figure[data-visual="classification"] .flowNode { justify-self: center; width: calc(100% - var(--motion-order, 0) / var(--steps, 6) * 36%); }
+
+.stack li { display: grid; grid-template-columns: 2rem 1fr; align-items: center; gap: .5rem; min-height: 54px; border-bottom: 1px solid #303030; }
+.stack li:first-child { border-top: 1px solid #303030; }
+
+.stagger { display: grid; gap: .5rem; }
+.stagger li { display: flex; align-items: center; gap: .75rem; width: 62%; min-height: 42px; margin-left: calc(var(--motion-order, 0) / max(var(--steps, 2) - 1, 1) * 38%); padding: .5rem .7rem; border: 1px solid #303030; }
+
+.lines { padding: .75rem 1.25rem !important; border: 1px solid #303030; background: #000000; }
+.lines li { display: flex; gap: 1rem; padding: .7rem .75rem; }
+
+.linked { position: relative; }
+.links { position: absolute; inset: 0; width: 100%; height: 100%; }
+.links line { stroke: #9A9A9A; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pairs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 44%)); grid-auto-rows: minmax(52px, 1fr); justify-content: space-between; }
+.pairs li { grid-row: calc(var(--motion-order) + 1); align-self: center; display: flex; gap: .6rem; padding: .5rem .7rem; border: 1px solid #303030; background: #0A0A0A; }
+.route { position: relative; display: grid; grid-auto-rows: minmax(50px, 1fr); }
+.route li { display: flex; align-items: center; gap: .6rem; padding-left: calc(var(--x) + 1.1rem); }
+.route li::before { content: ''; position: absolute; left: var(--x); width: 11px; height: 11px; border: 1px solid #9A9A9A; border-radius: 50%; background: #E8E8E8; box-shadow: inset 0 0 0 2px #0A0A0A; translate: -50% 0; }
+@media (max-width: 640px) { .canvas { min-height: 250px; padding: 1rem; } .lines { padding: .5rem !important; } .pairs li { flex-direction: column; gap: 0; } }
+
+/* A signal walks the steps in order while the figure is on screen. */
 @keyframes signal { 0%, 18%, 100% { opacity: 0; } 5% { opacity: 1; } }
 @keyframes signalArrow { 0%, 18%, 100% { color: #A0A0A0; } 6% { color: #FFFFFF; } }
-@keyframes readFirst { 0% { background-size: 0 100%; } 42%, 100% { background-size: 100% 100%; } }
-@keyframes readSecond { 0%, 42% { background-size: 0 100%; } 70%, 100% { background-size: 100% 100%; } }
-@keyframes routeFlow { to { stroke-dashoffset: -18; } }
-.flowNode::after, .flowActive::after, .finance li::after { content: ''; position: absolute; inset: -1px; border: 1px solid #FFFFFF; background: #FFFFFF0F; opacity: 0; pointer-events: none; }
-.finance li::after { border-width: 0; }
-.passage i { background-color: #5A5A5A; background-image: linear-gradient(#E8E8E8, #E8E8E8); background-repeat: no-repeat; background-size: 100% 100%; }
+.flowNode::after, :is(.stack, .stagger, .lines, .pairs, .route) li::after { content: ''; position: absolute; inset: -1px; border: 1px solid #FFFFFF; background: #FFFFFF0F; opacity: 0; pointer-events: none; }
+:is(.stack, .lines, .route) li::after { border-width: 0; }
+@keyframes figureDrift { from { translate: 0 var(--figure-drift, 0px); } to { translate: 0 calc(var(--figure-drift, 0px) * -1); } }
+/* Figures open like a shutter, from the centre line outward. */
+@keyframes shutter { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+/* Each drawing moves in its own way, once, when its figure opens. */
+@keyframes narrow { from { width: 100%; } }
+@keyframes stackIn { from { opacity: .15; transform: translateY(-34px); } }
+@keyframes slotIn { from { opacity: .15; transform: translateX(44px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .figure:global([data-in-view="true"]) :is(.flowNode, .flowActive)::after,
-  .figure:global([data-in-view="true"]) .finance li::after { animation: signal calc(var(--steps) * 420ms + 1400ms) linear calc(var(--motion-order, 0) * 420ms + 900ms) infinite; }
-  .figure:global([data-in-view="true"]) .flowArrow { animation: signalArrow calc(var(--steps) * 420ms + 1400ms) linear calc(var(--motion-order, 0) * 420ms + 1110ms) infinite; }
-  .figure:global([data-in-view="true"]) .passage i:first-child { animation: readFirst 3600ms linear 600ms infinite; }
-  .figure:global([data-in-view="true"]) .passage i:last-child { animation: readSecond 3600ms linear 600ms infinite; }
-  .figure:global([data-in-view="true"]) .route { animation: routeFlow 1600ms linear infinite; }
+  .figure:global([data-in-view="true"]) :is(.flowNode, li)::after { animation: signal calc(var(--steps) * 700ms + 2200ms) linear calc(var(--motion-order, 0) * 700ms + 900ms) infinite; }
+  .figure:global([data-in-view="true"]) .flow li::after { animation: none; }
+  .figure:global([data-in-view="true"]) .flowArrow { animation: signalArrow calc(var(--steps) * 700ms + 2200ms) linear calc(var(--motion-order, 0) * 700ms + 1250ms) infinite; }
+  /* Two-way steps: the signal travels down and back up. */
+  .figure:global([data-in-view="true"])[data-visual="support"] .flowNode::after { animation: signal calc(var(--steps) * 1400ms + 1400ms) linear calc(var(--motion-order, 0) * 700ms + 900ms) infinite, signal calc(var(--steps) * 1400ms + 1400ms) linear calc((var(--steps) * 2 - 1 - var(--motion-order, 0)) * 700ms + 900ms) infinite; animation-composition: add; }
+  .figure.figure:global([data-motion-state="entered"]) > .canvas { animation: shutter 1300ms var(--ease-in-out) both; }
+  .figure:global([data-motion-state="entered"]) :is(.flow, .lines, .pairs, .route) li { animation: var(--motion-enter) var(--transition-reveal) var(--ease-out) calc(300ms + var(--motion-order, 0) * var(--motion-stagger)) both; }
+  .figure:global([data-motion-state="entered"])[data-visual="classification"] .flowNode { animation: narrow 1100ms var(--ease-in-out) calc(500ms + var(--motion-order, 0) * 120ms) both; }
+  .figure:global([data-motion-state="entered"]) .stack li { animation: stackIn 800ms var(--ease-out) calc(500ms + var(--motion-order, 0) * 180ms) both; }
+  .figure:global([data-motion-state="entered"]) .stagger li { animation: slotIn 900ms var(--ease-out) calc(600ms + var(--motion-order, 0) * 200ms) both; }
+  .figure:global([data-motion-state="entered"]) .links line { animation: var(--motion-point) var(--motion-diagram) var(--ease-out) calc(600ms + var(--motion-order, 0) * 260ms) both; }
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .figure { view-timeline-name: --figure; }
+    .canvas > * { animation: figureDrift linear both; animation-timeline: --figure; }
+  }
+  /* Pinned figures on case studies: scrolling the text walks the signal instead. */
+  @media (min-width: 1001px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+    :global([data-scrub]) { view-timeline-name: --case; }
+    @keyframes scrubStep { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: .35; } }
+    :global([data-scrub]) .figure.figure.figure :is(.flowNode, :is(.stack, .stagger, .lines, .pairs, .route) li)::after { animation: scrubStep linear both; animation-timeline: --case; animation-range: cover calc(30% + var(--motion-order, 0) / var(--steps, 6) * 42%) cover calc(40% + var(--motion-order, 0) / var(--steps, 6) * 42%); }
+    :global([data-scrub]) .figure.figure .flowArrow { animation: none; }
+  }
+}
+
+/* In the home page row the frame is always there and only its contents arrive,
+   so the edge of the next figure never shows an empty gap. */
+:global([data-rail]) .canvas { min-height: 380px; }
+:global([data-rail]) .figure:global([data-motion-state="waiting"]) > * { opacity: 1; }
+:global([data-rail]) .figure:global([data-motion-state="waiting"]) > .canvas > * { opacity: 0; }
+:global([data-rail]) .figure.figure.figure > * { animation: none; }
+:global([data-rail]) .flowNode { min-height: 28px; padding-block: .2rem; }
+:global([data-rail]) .flowArrow { line-height: 1; }

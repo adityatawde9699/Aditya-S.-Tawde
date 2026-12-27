@@ -1,68 +1,49 @@
 import styles from './SystemDiagram.module.css';
 
-function Flow({ steps, active = -1, arrows = '↓' }) {
-  return <ol className={styles.flow} style={{ '--steps': steps.length }}>{steps.map((step, index) => <li key={step} style={{ '--motion-order': index }}>
-    <span className={styles.flowNumber}>{String(index + 1).padStart(2, '0')}</span>
-    <span className={index === active ? styles.flowActive : styles.flowNode}>{step}</span>
+const number = index => String(index + 1).padStart(2, '0');
+
+function Flow({ steps, arrows = '↓' }) {
+  return <ol className={styles.flow}>{steps.map((step, index) => <li key={step} style={{ '--motion-order': index }}>
+    <span className={styles.flowNumber}>{number(index)}</span>
+    <span className={styles.flowNode}>{step}</span>
     {index < steps.length - 1 && <span className={styles.flowArrow} aria-hidden="true">{arrows}</span>}
   </li>)}</ol>;
 }
 
-function Lunar() {
-  const points = [[16,24,67,25],[31,35,82,37],[24,49,75,50],[39,64,90,66],[12,75,63,76],[42,82,93,83]];
-  return <div className={styles.lunar}>
-    <div className={styles.lunarFrames}>
-      <div><img src="/images/lunar/source.webp" alt="LunaMatch source lunar terrain preview" loading="lazy" width="700" height="700" /><span>Image A / source</span></div>
-      <div><img src="/images/lunar/reference.webp" alt="LunaMatch reference lunar terrain preview" loading="lazy" width="700" height="700" /><span>Image B / reference</span></div>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{points.map(([x1,y1,x2,y2],i)=><g key={i} style={{ '--motion-order': i }}><line pathLength="1" x1={x1} y1={y1} x2={x2} y2={y2} /><circle cx={x1} cy={y1} r=".75" /><circle cx={x2} cy={y2} r=".75" /></g>)}</svg>
-    </div>
-    <p className={styles.miniFlow}>Image → feature extraction → matching → RANSAC → registration → refinement</p>
-  </div>;
+function Steps({ steps, className, place }) {
+  return <ol className={className}>{steps.map((step, index) => <li key={step} style={{ '--motion-order': index, ...place?.(index) }}><span>{number(index)}</span><strong>{step}</strong></li>)}</ol>;
 }
 
-function Map({ flow }) {
-  const nodes = [[75,225],[180,145],[290,195],[405,105],[525,155]];
-  return <div className={styles.map}><svg viewBox="0 0 600 300" role="img" aria-label="Schematic environmental observations linked along a response path; no live data">
-    <g className={styles.mapGrid}>{[100,200,300,400,500].map(x=><path key={x} d={`M${x} 0v300`}/>)}</g>
-    <g className={styles.contours}>{Array.from({length:15},(_,i)=><path key={i} d={`M-20 ${14+i*20} C95 ${-30+i*20} 155 ${70+i*19} 280 ${20+i*20} S430 ${70+i*19} 510 ${15+i*20} S590 ${-10+i*20} 625 ${22+i*20}`}/>)}</g>
-    <polyline className={styles.route} points={nodes.map(([x,y])=>`${x},${y}`).join(' ')}/>
-    {nodes.map(([x,y],i)=><g className={styles.mapNode} key={i} style={{ '--motion-order': i }}><circle cx={x} cy={y} r="17"/><circle cx={x} cy={y} r="4"/><text x={x+12} y={y-14}>Node {i+1}</text></g>)}
-    <text className={styles.mapLabel} x="17" y="25">Environment / schematic</text><text className={styles.mapLabel} x="17" y="288">Observation → response</text>
-  </svg><p className={styles.miniFlow}>{flow.join(' → ')}</p></div>;
+// Joins the middle of each row to the next, in percent of the figure's box.
+function Links({ steps, x }) {
+  return <svg className={styles.links} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{steps.slice(1).map((step, index) => <line key={step} style={{ '--motion-order': index }}
+    x1={x(index)} y1={((index + 0.5) / steps.length) * 100} x2={x(index + 1)} y2={((index + 1.5) / steps.length) * 100} />)}</svg>;
 }
 
-function Planner({ flow }) {
-  const blocks = [['09:00','Deep work'],['10:30','Research'],['13:00','Build'],['15:00','Review']];
-  return <div className={styles.planner}><Flow steps={flow} active={2}/><div className={styles.schedule}><span>Local / time blocks</span>{blocks.map(([time,label],i)=><div key={time} className={i===2?styles.scheduleActive:''}><small>{time} /</small> {label}</div>)}<small>Illustrative schedule</small></div></div>;
+function Pairs({ steps }) {
+  return <div className={styles.linked}><Links steps={steps} x={index => (index % 2 ? 56 : 44)} /><Steps steps={steps} className={styles.pairs} place={index => ({ gridColumn: (index % 2) + 1 })} /></div>;
 }
 
-function Finance({ flow }) {
-  return <ol className={styles.finance} style={{ '--steps': flow.length }}>{flow.map((step,i)=><li key={step} style={{ '--motion-order': i }}><span>{i === 0 ? '01' : '+'}</span><strong>{step}</strong><span>{String(i+1).padStart(2,'0')}</span></li>)}</ol>;
+function Route({ steps }) {
+  const x = index => 6 + (index * 23) % 40;
+  return <div className={styles.linked}><Links steps={steps} x={x} /><Steps steps={steps} className={styles.route} place={index => ({ '--x': `${x(index)}%` })} /></div>;
 }
 
-function Reader({ flow }) {
-  const lines = [92, 100, 86, 97, 64];
-  return <div className={styles.planner}><Flow steps={flow} active={2}/><div className={styles.reader}>
-    <span>Page 12 / read-along</span>
-    <div className={styles.page} aria-hidden="true">{lines.map((width, i) => <i key={i} style={{ width: `${width}%` }} />)}<div className={styles.passage}><i style={{ width: '100%' }} /><i style={{ width: '72%' }} /></div>{lines.slice(0, 3).map((width, i) => <i key={`after-${i}`} style={{ width: `${width}%` }} />)}</div>
-    <dl className={styles.spoken}><div><dt>Source</dt><dd>See Fig. 3, pp. 10–12.</dd></div><div><dt>Spoken</dt><dd>See figure three, pages ten to twelve.</dd></div></dl>
-  </div></div>;
-}
+/** The CMS picks how a project's flow is drawn; every word in it is a stored step. */
+const DRAWINGS = {
+  runtime: steps => <Flow steps={steps} />,
+  classification: steps => <Flow steps={steps} />,
+  support: steps => <Flow steps={steps} arrows="↕" />,
+  finance: steps => <Steps steps={steps} className={styles.stack} />,
+  planner: steps => <Steps steps={steps} className={styles.stagger} />,
+  reader: steps => <Steps steps={steps} className={styles.lines} />,
+  lunar: steps => <Pairs steps={steps} />,
+  map: steps => <Route steps={steps} />,
+};
 
-export default function SystemDiagram({ project, compact = false, showPipeline = true }) {
-  const visuals = {
-    runtime: <Flow steps={project.flow} active={2}/>,
-    lunar: <Lunar/>,
-    map: <Map flow={project.flow}/>,
-    planner: <Planner flow={project.flow}/>,
-    support: <Flow steps={project.flow} active={2} arrows="↕"/>,
-    finance: <Finance flow={project.flow}/>,
-    classification: <Flow steps={project.flow} active={4}/>,
-    reader: <Reader flow={project.flow}/>,
-  };
-  return <figure data-motion="diagram" className={`${styles.figure} ${compact ? styles.compact : ''}`} aria-label={`${project.title}: explanatory system architecture`}>
-    <div className={styles.canvas}>{visuals[project.visual]}</div>
-    <figcaption className={styles.caption}>Conceptual diagram. {project.detail.replaceAll(' · ', '; ').replace(/\.?$/, '.')}</figcaption>
-    {showPipeline && <ol className={styles.pipeline} aria-label={`${project.title} system flow`}>{project.flow.map((step,i)=><li key={step}><span>{String(i+1).padStart(2,'0')}</span>{step}</li>)}</ol>}
+export default function SystemDiagram({ project, compact = false }) {
+  return <figure data-motion="diagram" data-visual={project.visual} className={`${styles.figure} ${compact ? styles.compact : ''}`} style={{ '--steps': project.flow.length }} aria-label={`${project.title} system flow`}>
+    <div className={styles.canvas}>{DRAWINGS[project.visual](project.flow)}</div>
+    {project.detail && <figcaption className={styles.caption}>{project.detail.replaceAll(' · ', '; ').replace(/\.?$/, '.')}</figcaption>}
   </figure>;
 }

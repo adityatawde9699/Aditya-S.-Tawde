@@ -89,8 +89,26 @@ production dependencies. Dependabot opens weekly update PRs.
 The portfolio content follows the supplied final resume and evidence review:
 student status, evaluated NLP/ML projects with dataset context, and the completed
 IBM Generative AI Engineering Professional Certificate, highlighted separately
-above all 18 original course certificates. The download uses the
-supplied DOCX at `client/public/Aditya_Tawde_Resume.docx`.
+above all 18 original course certificates. The résumé link opens
+`client/public/Aditya_Tawde_Resume.pdf`; the supplied DOCX next to it stays
+available as a download. After editing the DOCX, export the PDF again:
+`cd client/public && soffice --headless --convert-to pdf Aditya_Tawde_Resume.docx`.
+
+Each case study's role, screenshot, diagram and which of the two shows first are
+set in the CMS under Projects. A screenshot is an `https://` image link or a file
+in `client/public/`, such as `/images/screens/sonara.webp`. Diagrams draw the
+project's system flow steps; the diagram field only picks the drawing style. The live link
+can be shown as is, marked "sign-in needed", or hidden while a demo is down.
+Key notes that start with a number are shown as large results. The skills section
+finds its projects by searching their text, so it needs no upkeep.
+
+The hero introduction, Focus list and "How I work" are under Introduction and
+How I work in the CMS. The site holds no content of its own: everything comes from the database.
+Deploy the server before the site when both change: a build stops if the server is
+older than the site. A build reads it from the live API (or `VITE_API_URL` / `API_ORIGIN`) and stops if
+it cannot, which leaves the published site as it is. `server/src/db/content.json`
+is a copy used to fill an empty database, by the tests and by CI; refresh it with
+`cd server && npm run db:export-content`.
 
 `cd client && npm run build` creates fully rendered HTML for the homepage,
 archive, and each curated case study, including page-specific titles,

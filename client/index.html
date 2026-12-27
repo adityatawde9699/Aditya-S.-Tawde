@@ -48,6 +48,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
 
+    <!-- Page transitions: draw the first frame once the whole prerendered page is parsed,
+         so a link to /#project lands on it before the title animates. -->
+    <link rel="expect" href="#site-footer" blocking="render" />
+    <script>
+      addEventListener('pagereveal', function (event) {
+        if (!event.viewTransition) return;
+        // Going back restores the project that was open; a link such as /#ledger goes to its own.
+        var saved = history.state && history.state.project;
+        var target = document.getElementById(saved || decodeURIComponent(location.hash.slice(1)));
+        if (!target) return;
+        var rail = target.closest('[data-rail]');
+        if (!saved) target.scrollIntoView({ behavior: 'instant' });
+        else if (rail) rail.scrollLeft = target.offsetLeft - rail.children[0].offsetLeft;
+        // Only the current project's title joins the transition.
+        if (rail) Array.from(rail.children).forEach(function (panel) { panel.toggleAttribute('data-current', panel === target); });
+      });
+    </script>
+
     <!-- Structured Data -->
     <script id="portfolio-schema" type="application/ld+json">
     {

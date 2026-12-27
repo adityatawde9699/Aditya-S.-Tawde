@@ -21,3 +21,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   MOBILE_DESKTOP: 'Mobile & desktop',
   GAMES_FRONTEND: 'Games & interactive frontends',
 };
+
+/** Which figures a case study shows. The screenshot counts only when one is set. */
+export const FIGURE_OPTIONS = ['screen', 'diagram', 'screen-only', 'diagram-only'] as const;
+
+/** How a live link is offered: as is, with a sign-in note, or not at all. */
+export const LIVE_ACCESS = ['open', 'sign-in', 'hidden'] as const;

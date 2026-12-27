@@ -1,5 +1,6 @@
 .container { width: 100%; max-width: var(--container-width); margin-inline: auto; padding-inline: var(--page-gutter); }
-.lab-section { padding-block: var(--space-section); border-top: var(--rule); scroll-margin-top: var(--header-height); }
+.lab-section { position: relative; padding-block: var(--space-section); scroll-margin-top: var(--header-height); }
+.lab-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: var(--rule); transform-origin: left; }
 .mono { font-family: var(--font-sans); font-size: var(--type-meta); font-weight: 400; letter-spacing: 0; line-height: 1.6; }
 .data { font-family: var(--font-mono); font-size: .8125rem; letter-spacing: 0; }
 .muted { color: var(--text-secondary); }
@@ -19,3 +20,6 @@
 .section-heading h2 { font-family: var(--font-sans); font-size: var(--type-section); font-weight: 500; letter-spacing: -.015em; line-height: 1.05; font-variation-settings: 'opsz' 60; }
 .section-heading p { font-size: 1rem; line-height: 1.5; color: var(--text-secondary); justify-self: end; text-align: right; }
 @media (max-width: 640px) { .section-heading { grid-template-columns: 1fr; gap: .5rem; } .section-heading p { justify-self: start; text-align: left; } }
+.light-panel { --bg-primary: #ECECEC; --bg-tertiary: #D8D8D8; --focus-color: #000000; --text-primary: #000000; --text-strong: #000000; --text-body: #2A2A2A; --text-secondary: #4F4F4F; --text-faint: #6B6B6B; --border-color: #B5B5B5; --border-strong: #8A8A8A; color: #000000; background: #ECECEC; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
+.light-panel::before { display: none; }
+.light-panel ::selection { color: #ECECEC; background: #000000; }

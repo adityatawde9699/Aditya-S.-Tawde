@@ -3,6 +3,38 @@
 .groupTitle { font-size: 1.125rem; font-weight: 600; }
 .group ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 1rem 0 0; list-style: none; max-width: 32ch; }
 .group li { font-size: 1rem; color: var(--text-primary); line-height: 1.8; }
+.group button { padding: 0; border: 0; background: linear-gradient(currentColor, currentColor) left 0 bottom 2px / 0 1px no-repeat, linear-gradient(var(--border-strong), var(--border-strong)) left 0 bottom 2px / 100% 1px no-repeat; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-size 400ms var(--ease-out), color var(--transition-base); }
+.group button:is(:hover, [aria-pressed="true"]) { color: var(--text-strong); background-size: 100% 1px, 100% 1px; }
+.group button[aria-pressed="true"] { font-weight: 600; }
+/* The answer stays in view at the bottom of the screen while the skills are. */
+.evidence { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: 1fr 4fr; gap: .5rem 2rem; align-content: start; min-height: 7.5rem; max-height: 45svh; overflow-y: auto; margin-top: 2.5rem; padding-block: 1.25rem; border-top: 1px solid var(--border-strong); background: var(--bg-primary); }
+.used { display: flex; flex-direction: column; font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--text-strong); }
+.used span { font-size: .9375rem; font-weight: 400; color: var(--text-secondary); }
+.systems { display: flex; flex-wrap: wrap; gap: .125rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.systems a { display: inline-block; padding-block: .125rem; color: var(--text-secondary); text-underline-offset: .25em; transition: color 400ms var(--ease-out), opacity 400ms var(--ease-out); }
+.systems a:hover { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+.evidence[data-active] li:not([data-used]) a:not(:hover, :focus-visible) { opacity: .45; }
+.evidence li[data-used] a { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+.archived { margin-top: .5rem; font-size: .9375rem; line-height: 1.45; color: var(--text-secondary); }
+@media (scripting: none) { .evidence { display: none; } .group button { background: none; cursor: auto; } }
 @media (max-width: 900px) { .matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .matrix { grid-template-columns: 1fr; } .group { padding: 1.5rem 0; } .group ul { max-width: none; margin-top: .9rem; } }
 @media (min-width: 901px) { .group:nth-last-child(-n+3) { border-bottom: 0; padding-bottom: 0; } }
+
+/* Hovering one item quiets the others. */
+.group > * { transition: opacity 350ms var(--ease-out); }
+@media (hover: hover) { .matrix:has(.group:hover) .group:not(:hover) > * { opacity: .5; } }
+
+@media (max-width: 640px) {
+  .group ul { gap: .125rem 1.25rem; }
+  .group button { min-height: 36px; background-position: left 0 bottom 6px; }
+  /* A phone has room for the answer only, not for every project. */
+  .evidence { grid-template-columns: 1fr; min-height: 0; padding-block: .875rem; }
+  .evidence:not([data-active]) { display: none; }
+  .used { flex-direction: row; align-items: baseline; justify-content: space-between; }
+  .systems { gap: 0 1.25rem; }
+  .systems li:not([data-used]) { display: none; }
+  .systems a { padding-block: .375rem; }
+  .archived { margin-top: .25rem; font-size: .875rem; }
+}
+@media print { .evidence { display: none; } }

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useContent } from '../hooks/usePortfolio';
+import { hasWorkSection } from '../data/contentShape';
 import { BLOG_URL } from '../config/social';
 import styles from './Header.module.css';
 const sections = [['projects', 'Work'], ['about', 'About'], ['skills', 'Stack'], ['experience', 'Journey'], ['contact', 'Contact']];
 export default function Header() {
+  const hasAbout = hasWorkSection(useContent());
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
   const toggle = useRef(null);
@@ -74,7 +77,7 @@ export default function Header() {
       <a href="/#home" className={styles.brand} aria-label="Aditya S. Tawde — home"><span className={styles.name}>Aditya S. Tawde</span></a>
       <button ref={toggle} className={styles.toggle} aria-expanded={open} aria-controls="lab-nav" aria-label="Main menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       <nav ref={nav} id="lab-nav" aria-label="Main navigation" className={`${styles.nav} ${open ? styles.open : ''}`}>
-        {sections.map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={e => navigate(e, id)}>{label}</a>)}
+        {sections.filter(([id]) => id !== 'about' || hasAbout).map(([id, label]) => <a href={`/#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={e => navigate(e, id)}>{label}</a>)}
         {BLOG_URL && <a href={BLOG_URL} className={styles.external} target="_blank" rel="noopener" aria-label="Blog (opens in a new tab)" onClick={() => setOpen(false)}>Blog<span aria-hidden="true">↗</span></a>}
       </nav>
       <span className={`eyebrow ${styles.available}`}><span className="status-dot" />Open to internships</span>

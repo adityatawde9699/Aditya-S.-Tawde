@@ -7,10 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // Mock each section so the test stays fast and focused on composition.
 vi.mock('../components/Header', () => ({ default: () => <div>Header</div> }));
 vi.mock('../components/Hero', () => ({ default: () => <div>Hero</div> }));
-vi.mock('../components/About', () => ({ default: () => <div>About</div> }));
 vi.mock('../components/Skills', () => ({ default: () => <div>Skills</div> }));
 vi.mock('../components/Engineering', () => ({ default: () => <div>Engineering</div> }));
-vi.mock('../components/CurrentWork', () => ({ default: () => <div>CurrentWork</div> }));
 vi.mock('../components/Footer', () => ({ default: () => <div>Footer</div> }));
 vi.mock('../components/ErrorBoundary', () => ({ default: ({ children }) => <>{children}</> }));
 // Lazy-loaded sections
@@ -19,6 +17,8 @@ vi.mock('../components/Experience', () => ({ default: () => <div>Experience</div
 vi.mock('../components/Archive', () => ({ default: () => <div>Archive</div> }));
 vi.mock('../components/Contact', () => ({ default: () => <div>Contact</div> }));
 
+const getContent = vi.hoisted(() => vi.fn(() => new Promise(() => {})));
+vi.mock('../services/api', () => ({ getContent, sendContact: vi.fn(), warmUp: vi.fn() }));
 import App from '../App';
 
 let container;
@@ -55,10 +55,8 @@ describe('App', () => {
 
     expect(container.textContent).toContain('Header');
     expect(container.textContent).toContain('Hero');
-    expect(container.textContent).toContain('About');
     expect(container.textContent).toContain('Skills');
     expect(container.textContent).toContain('Engineering');
-    expect(container.textContent).toContain('CurrentWork');
     expect(container.textContent).toContain('Footer');
   });
 
@@ -80,5 +78,16 @@ describe('App', () => {
     expect(document.querySelector('meta[name="twitter:title"]').content).toBe(document.title);
     expect(document.querySelector('link[rel="canonical"]').href).toBe('https://adityastawde.vercel.app/archive');
     expect(JSON.parse(document.querySelector('#portfolio-schema').textContent)['@graph']).toContainEqual(expect.objectContaining({ '@type': 'CollectionPage' }));
+  });
+
+  it('shows no projects at all, rather than stand-ins, when the database cannot be reached', async () => {
+    const { INITIAL_CONTENT } = await import('../data/content');
+    const featured = INITIAL_CONTENT.featured.splice(0);
+    getContent.mockRejectedValueOnce(new Error('offline'));
+    await renderApp();
+    INITIAL_CONTENT.featured.push(...featured);
+    expect(container.textContent).toContain('could not be loaded');
+    expect(container.textContent).not.toContain('Projects');
+    expect(container.querySelector('button').textContent).toBe('Try again');
   });
 });

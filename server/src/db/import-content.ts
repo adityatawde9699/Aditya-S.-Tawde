@@ -4,7 +4,7 @@ import { importContent, type SiteContent } from '../lib/content.js';
 
 /**
  * Replaces the site content in the database with src/db/content.json
- * (exported from the client's bundled data by client/scripts/export-content.mjs).
+ * (a copy of the database made by `npm run db:export-content`).
  * Contact messages and admin users are not touched.
  *
  *   npm run db:dump            # back up first

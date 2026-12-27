@@ -11,3 +11,7 @@
 .row a { min-height: 44px; gap: .5rem; white-space: nowrap; }
 .sourceNote { font-size: .75rem; padding-top: .75rem; }
 @media (max-width: 640px) { .tableHeader { display: none; } .row { grid-template-columns: 1fr auto; gap: .6rem 1rem; } .row > div:not(.sources):not(.name) { grid-column: 1 / -1; grid-row: 2; } .sources { grid-row: 1; grid-column: 2; } .name { align-self: center; } }
+
+/* Hovering one item quiets the others. */
+.row > * { transition: opacity 350ms var(--ease-out); }
+@media (hover: hover) { .table:has(.row:hover) .row:not(:hover) > * { opacity: .5; } }

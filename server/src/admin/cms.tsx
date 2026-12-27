@@ -165,6 +165,8 @@ const Head: FC<{ title: string }> = ({ title }) => (
 const Mark: FC = () => <span dangerouslySetInnerHTML={{ __html: SITE_MARK_SVG }} />;
 
 const NAV: [string, string][] = [
+  ['introduction', 'Introduction'],
+  ['habits', 'How I work'],
   ['projects', 'Projects'],
   ['skills', 'Skills'],
   ['certifications', 'Certifications'],
@@ -459,6 +461,12 @@ cms.get('/contacts', async (c) => {
 cms.get('/:slug', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
+  if (r.singleton) {
+    // One form instead of a list; keep the "saved" message on the way there.
+    const [only] = await db.select().from(r.table).orderBy(asc(r.table.id)).limit(1);
+    const done = c.req.query('done');
+    return c.redirect(only ? `/admin/${r.slug}/${only.id}/edit${done ? `?done=${encodeURIComponent(done)}` : ''}` : `/admin/${r.slug}/new`);
+  }
   const claims = await getAdminClaims(c);
   const orderCol = r.orderBy ? r.table[r.orderBy] : r.table.id;
   const rows = await db.select().from(r.table).orderBy(asc(orderCol));
@@ -513,7 +521,7 @@ cms.get('/:slug/new', async (c) => {
   return c.html(
     <Layout title={`New ${r.label}`} active={r.slug} username={claims?.username}>
       <div class="head"><div><a class="crumb" href={`/admin/${r.slug}`}>← {r.label}</a><h1>New entry</h1></div></div>
-      <RecordForm r={r} row={{}} action={`/admin/${r.slug}`} allTech={allTech} selectedTech={[]} />
+      <RecordForm r={r} row={{ isVisible: true }} action={`/admin/${r.slug}`} allTech={allTech} selectedTech={[]} />
     </Layout>,
   );
 });
@@ -539,8 +547,8 @@ cms.get('/:slug/:id/edit', async (c) => {
     selectedTech = links.map((l) => l.techStackId);
   }
   return c.html(
-    <Layout title={`Edit ${r.label}`} active={r.slug} username={claims?.username}>
-      <div class="head"><div><a class="crumb" href={`/admin/${r.slug}`}>← {r.label}</a><h1>{String(row[r.fields[0].key] ?? 'Edit entry')}</h1></div></div>
+    <Layout title={r.singleton ? r.label : `Edit ${r.label}`} active={r.slug} username={claims?.username} flash={flashFrom(c)}>
+      <div class="head"><div>{r.singleton ? <h1>{r.label}</h1> : <><a class="crumb" href={`/admin/${r.slug}`}>← {r.label}</a><h1>{String(row[r.fields[0].key] ?? 'Edit entry')}</h1></>}</div></div>
       <RecordForm r={r} row={row} action={`/admin/${r.slug}/${id}`} allTech={allTech} selectedTech={selectedTech} />
     </Layout>,
   );
@@ -593,6 +601,7 @@ cms.post('/:slug', async (c) => {
     if (err instanceof FieldError) return invalidInput(c, r, err);
     throw err;
   }
+  if (r.singleton && (await db.select().from(r.table).limit(1)).length) return c.redirect(`/admin/${r.slug}`);
   let created: any;
   try {
     [created] = (await db.insert(r.table).values(values).returning()) as any[];
@@ -639,7 +648,7 @@ cms.post('/:slug/:id/delete', async (c) => {
   const r = resourceOr404(c, c.req.param('slug'));
   if (!r) return c.text('Not found', 404);
   const id = parseId(c.req.param('id'));
-  if (id === null) return c.text('Not found', 404);
+  if (id === null || r.singleton) return c.text('Not found', 404);
   await db.delete(r.table).where(eq(r.table.id, id));
   contentChanged();
   return c.redirect(`/admin/${r.slug}?done=deleted`);

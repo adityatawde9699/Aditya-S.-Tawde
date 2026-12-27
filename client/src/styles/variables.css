@@ -21,11 +21,12 @@
   --rule: 1px solid var(--border-color);
   --radius-sm: 2px; --radius-md: 2px; --radius-lg: 2px;
   --shadow-sm: 0 1px 3px #000000;
-  --transition-fast: 150ms; --transition-base: 220ms; --transition-reveal: 500ms;
-  --motion-diagram: 800ms; --motion-stagger: 65ms;
+  --transition-fast: 150ms; --transition-base: 220ms; --transition-reveal: 900ms;
+  --motion-text: 480ms; --motion-diagram: 1300ms; --motion-stagger: 110ms;
   /* Keep shared keyframe names intact when used by CSS Modules. */
   --motion-enter: enter; --motion-cursor: cursor; --motion-trace: trace;
   --motion-extend: extend; --motion-point: point;
+  --motion-page: 750ms; --ease-in-out: cubic-bezier(.65, 0, .2, 1);
   --ease-out: cubic-bezier(.22, 1, .36, 1); --header-height: 68px;
   /* Existing component compatibility, also strictly grayscale. */
   --accent-primary: var(--text-primary); --accent-secondary: var(--text-secondary);

@@ -185,6 +185,21 @@ describe('CMS create', () => {
     expect(db.writes[0].values.blogLink).toBe('');
   });
 
+  it('stores the role, screenshot and figure choice', async () => {
+    const values = { liveAccess: 'sign-in', role: 'Solo project', figures: 'diagram', screenUrl: '/images/screens/test.webp', screenAlt: 'The main screen', screenCaption: 'Sample data.', visual: 'map' };
+    await post('/admin/projects', { ...validProject, ...values });
+    expect(db.writes[0].values).toMatchObject(values);
+  });
+
+  it('offers them on the form with the saved choice selected', async () => {
+    db.rows = [{ id: 7, title: 'Existing', slug: 'existing', role: 'Team of 4', figures: 'diagram-only', screenUrl: '/images/a.webp', visual: 'map' }];
+    const html = await (await get('/admin/projects/7/edit')).text();
+    expect(html).toContain('Team of 4');
+    expect(html).toMatch(/<option value="diagram-only" selected[^>]*>\s*Diagram only/);
+    // A path on the site is not a valid value for type="url".
+    expect(html).toMatch(/type="text" name="screenUrl" value="\/images\/a\.webp"/);
+  });
+
   it('treats a missing checkbox as false', async () => {
     const { isFeatured: _omit, ...withoutFeatured } = validProject;
     await post('/admin/projects', withoutFeatured);
@@ -197,6 +212,9 @@ describe('CMS create', () => {
     ['an unknown category', { category: 'NOPE' }, 'Category'],
     ['a javascript: link', { githubLink: 'javascript:alert(1)' }, 'GitHub link'],
     ['a non-number order', { order: 'first' }, 'Order'],
+    ['a javascript: screenshot', { screenUrl: 'javascript:alert(1)' }, 'screenshot'],
+    ['an unknown live link choice', { liveAccess: 'maybe' }, 'Live link'],
+    ['an unknown figure choice', { figures: 'video' }, 'figures'],
     ['a javascript: blog link', { blogLink: 'javascript:alert(1)' }, 'Blog post link'],
   ])('rejects %s without writing', async (_label, override, fieldLabel) => {
     cacheSet('content', { kept: true }, 600);
@@ -228,6 +246,34 @@ describe('CMS create', () => {
     const res = await post('/admin/skills', { name: 'Rust', category: 'Languages' });
     expect(res.status).toBe(302);
     expect(db.writes[0]).toMatchObject({ op: 'insert', table: skills, values: { name: 'Rust', category: 'Languages', order: 0 } });
+  });
+});
+
+describe('CMS introduction', () => {
+  const intro = { hero: 'Hello', focus: 'RAG\n\nNLP', workStatement: 'One line.', workSubtitle: 'Habits' };
+  it('opens the one form, keeping the saved message', async () => {
+    db.rows = [{ id: 3, hero: 'Hello there', focus: ['RAG', 'NLP'] }];
+    const res = await get('/admin/introduction?done=saved');
+    expect(res.headers.get('location')).toBe('/admin/introduction/3/edit?done=saved');
+    const html = await (await get('/admin/introduction/3/edit?done=saved')).text();
+    expect(html).toContain('Hello there');
+    expect(html).toContain('role="status"');
+    db.rows = [];
+    expect((await get('/admin/introduction')).headers.get('location')).toBe('/admin/introduction/new');
+  });
+  it('saves it, and never creates a second one or deletes it', async () => {
+    await post('/admin/introduction/3', intro);
+    expect(db.writes[0]).toMatchObject({ op: 'update', values: { hero: 'Hello', focus: ['RAG', 'NLP'], workStatement: 'One line.' } });
+    db.writes = [];
+    db.rows = [{ id: 3 }];
+    await post('/admin/introduction', intro);
+    expect((await post('/admin/introduction/3/delete', {})).status).toBe(404);
+    expect(db.writes).toHaveLength(0);
+  });
+  it('adds a habit', async () => {
+    expect(await (await get('/admin/habits/new')).text()).toMatch(/type="checkbox" name="isVisible" checked/);
+    await post('/admin/habits', { title: 'Build systems', detail: 'Think in data flows.', order: '1', isVisible: 'on' });
+    expect(db.writes[0]).toMatchObject({ op: 'insert', values: { title: 'Build systems', order: 1, isVisible: true } });
   });
 });
 

@@ -8,6 +8,8 @@
   --border-color: #2A2A2A; --border-strong: #4A4A4A; --focus-color: #FFFFFF;
   --font-sans: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
   --font-display: var(--font-sans);
+  /* Running text on case studies. */
+  --font-text: 'IBM Plex Sans', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
   --type-hero: clamp(3.6rem, 10.4vw, 10rem);
   --type-display: clamp(2.4rem, 5.5vw, 5.5rem);

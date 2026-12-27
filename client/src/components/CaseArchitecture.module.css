@@ -1,0 +1,43 @@
+.figure { margin: 0; border: var(--rule); background: #0A0A0A; }
+.steps { position: relative; margin: 0; padding: clamp(1rem, 2.5vw, 2rem); list-style: none; }
+.steps button { position: relative; display: flex; align-items: center; gap: .875rem; width: 100%; min-height: 52px; padding: .5rem .75rem; border: 0; background: none; text-align: left; font-family: var(--font-mono); font-size: .875rem; line-height: 1.4; color: var(--text-secondary); cursor: pointer; transition: color var(--transition-base), background-color var(--transition-base); }
+.steps button:hover { color: var(--text-strong); }
+.steps button[aria-expanded="true"] { color: var(--text-strong); background: var(--bg-tertiary); }
+.steps button > span { color: var(--text-faint); }
+/* Each step is a point on one line. */
+.steps button > i { position: relative; flex: none; width: 11px; height: 11px; border: 1px solid var(--text-secondary); border-radius: 50%; background: #0A0A0A; }
+.steps button[aria-expanded="true"] > i { border-color: var(--accent); background: var(--accent); }
+.steps li:not(:last-child) button > i::after { content: ''; position: absolute; top: 11px; left: 4px; width: 1px; height: 41px; background: var(--border-strong); }
+.steps li:not(:last-child) button > i::before { content: ''; position: absolute; z-index: 1; top: 11px; left: 3px; width: 3px; height: 12px; background: var(--accent); opacity: 0; }
+.panel { display: none; padding: .75rem .75rem 1.5rem 2.35rem; }
+.panel[data-open] { display: block; }
+.panel h3 { font-family: var(--font-sans); font-size: 1.75rem; }
+.panel p { margin: 1rem 0 0; max-width: 46ch; color: var(--text-body); }
+.panel dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.5rem 0 0; }
+.panel dt { font-size: .875rem; color: var(--text-secondary); }
+.panel dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: .875rem; color: var(--text-primary); }
+.figure figcaption { padding: .875rem clamp(1rem, 2.5vw, 2rem); border-top: var(--rule); font-size: .9375rem; line-height: 1.5; color: var(--text-secondary); }
+.figure figcaption b { margin-right: .75rem; font-family: var(--font-mono); font-size: .8125rem; font-weight: 400; color: var(--accent); }
+@media (max-width: 760px) { .panel h3 { display: none; } .panel p { margin-top: 0; } }
+/* Wide: steps on the left; every panel shares the right side, so choosing one moves nothing. */
+@media (min-width: 761px) {
+  .steps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(1.5rem, 4vw, 4rem); }
+  .steps li { display: contents; }
+  .steps button { grid-column: 1; grid-row: calc(var(--step) + 1); }
+  .panel { display: block; visibility: hidden; grid-column: 2; grid-row: 1 / span var(--steps); padding: .75rem 0; }
+  .panel[data-open] { visibility: visible; }
+}
+@media (scripting: none) {
+  .steps, .steps li { display: block; }
+  .panel { display: block; visibility: visible; padding: .75rem .75rem 1.5rem 2.35rem; }
+  .panel h3 { display: none; }
+  .steps button { cursor: default; color: var(--text-strong); background: none; }
+  .steps li:not(:last-child) button > i::after { display: none; }
+}
+@keyframes flowDot { 0% { opacity: 0; transform: none; } 3% { opacity: 1; } 12% { opacity: 1; transform: translateY(29px); } 15%, 100% { opacity: 0; transform: translateY(29px); } }
+@keyframes stepIn { from { opacity: 0; transform: translateX(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-open] > * { animation: stepIn 320ms var(--ease-out); }
+  /* One mark travels down the line, step by step, while the figure is on screen. */
+  .figure[data-in-view="true"] li:not(:last-child) button > i::before { animation: flowDot calc(var(--steps) * 1100ms) linear calc(var(--step) * 1000ms) infinite; }
+}

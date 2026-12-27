@@ -211,7 +211,7 @@ describe('home projects', () => {
     const project = { ...FEATURED_PROJECTS.find(item => item.id === 'sonara'), role: 'Team of 4: I built the reader', figures: 'screen-only', screen: SCREEN };
     await render(<ProjectCasePage project={project} />);
     expect(host.textContent).toContain('My roleTeam of 4: I built the reader');
-    expect(host.querySelector('[data-visual]')).toBeNull();
+    expect(host.querySelector('#architecture button')).toBeNull();
     expect(host.querySelector('figure img')).toBeTruthy();
     await render(<ProjectCasePage project={{ ...project, role: '', figures: 'diagram-only' }} />);
     expect(host.textContent).not.toContain('My role');
@@ -301,31 +301,86 @@ describe('shorter home sections', () => {
   });
 });
 
-describe('case study summary', () => {
+describe('case study page', () => {
   const study = id => FEATURED_PROJECTS.find(project => project.id === id);
-  it('opens with the problem, status, links and recorded results', async () => {
+  const IMAGE = { url: '/images/a.webp', kind: 'screenshot', alt: 'The library', caption: 'Four documents.', place: 'wide' };
+  const full = {
+    ...study('sonara'), statement: 'It reads to you.', accent: 'amber', overview: 'First.\r\n\r\nSecond.',
+    features: [{ text: 'Read-along', state: 'built' }, { text: 'Windows', state: 'progress' }],
+    results: [{ value: '2.3×', label: 'faster', method: 'On two CPUs.' }, { value: '9', label: 'formats', method: '' }],
+    challenges: [{ problem: 'No sound', tried: 'A custom address', fix: 'A local server' }, { problem: 'Loudness', tried: '', fix: 'Match by ear' }],
+    lessons: ['Test small.'], future: [{ text: 'Listening study', state: 'planned' }, { text: 'Emphasis', state: 'research' }],
+    flowDetails: [{ step: 'Document', text: 'You import a file.' }, { step: 'Narration plan', text: 'Plans the words.' }],
+    gallery: [IMAGE, { ...IMAGE, url: '/images/b.webp', kind: 'concept', alt: 'An idea', caption: '', place: 'before' }], code: { text: 'let x = 1;', caption: 'Example' },
+  };
+  const titles = () => [...host.querySelectorAll('section h2')].map(item => item.textContent);
+
+  it('tells the whole story in order, and says how far along everything is', async () => {
+    await render(<ProjectCasePage project={full} />);
+    expect(titles()).toEqual(['Overview', 'The problem', 'The approach', 'System architecture', 'Implementation', 'Challenges & solutions', 'Results & evaluation', 'What I learned', 'Future direction']);
+    expect([...host.querySelectorAll('nav[aria-label="Case study sections"] a')].map(item => item.textContent)).toEqual(titles());
+    expect(host.querySelector('header').textContent).toContain('It reads to you.');
+    expect(host.querySelectorAll('#overview p')).toHaveLength(2);
+    expect(host.querySelector('#implementation').textContent).toContain('Read-along BuiltWindows In progress');
+    expect(host.querySelector('#future').textContent).toContain('Listening study PlannedEmphasis Research idea');
+    expect(host.querySelector('#challenges').textContent.match(/What failed first/g)).toHaveLength(1);
+    expect(host.querySelector('article').dataset.accent).toBe('amber');
+  });
+  it('marks a result as measured only when it says how', async () => {
+    await render(<ProjectCasePage project={full} />);
+    const [measured, plain] = host.querySelectorAll('#results li');
+    expect(measured.textContent).toBe('2.3× fasterMeasured On two CPUs.');
+    expect(plain.textContent).not.toContain('Measured');
+  });
+  it('shows only what is stored when the new fields are empty', async () => {
     const project = study('indus');
     await render(<ProjectCasePage project={project} />);
-    const header = host.querySelector('header');
-    for (const text of [project.problem, 'StatusEvaluated', '85.29%', '0.894', '2,000']) expect(header.textContent).toContain(text);
-    expect(header.querySelector(`a[href="${project.githubLink}"]`)).toBeTruthy();
-    expect(host.querySelector('#built').textContent).not.toContain('85.29% recorded');
-    await render(<ProjectCasePage project={{ ...project, notes: ['Under review'] }} />);
-    expect(host.querySelector('#results')).toBeNull();
+    for (const text of [project.problem, 'StatusEvaluated', '85.29%', '0.894', '2,000', project.subtitle]) expect(host.textContent).toContain(text);
+    expect(host.querySelector('#results').textContent).not.toContain('Measured');
+    for (const id of ['challenges', 'future']) expect(host.querySelector(`#${id}`), id).toBeNull();
+    expect(titles()).toContain('Limits & status');
+    expect(host.querySelector('dialog')).toBeNull();
+    await render(<ProjectCasePage project={{ ...project, notes: [], built: '', caseStudy: {} }} />);
+    expect(titles()).toEqual(['The problem', 'System architecture']);
   });
-  it('lists the steps only when the diagram is not there to show them', async () => {
-    const project = study('sonara');
-    await render(<ProjectCasePage project={project} />);
-    expect(host.querySelector('#flow ol')).toBeNull();
-    expect(host.querySelector('#flow').textContent).toContain(project.system);
-    expect(host.querySelector('#approach').textContent).toContain(project.caseStudy.challenge);
-    await render(<ProjectCasePage project={{ ...project, figures: 'screen-only', screen: SCREEN }} />);
-    expect(host.querySelectorAll('#flow ol li')).toHaveLength(project.flow.length);
+  it('explains one step of the architecture at a time, and keeps the rest in the page', async () => {
+    await render(<ProjectCasePage project={full} />);
+    const buttons = [...host.querySelectorAll('#architecture button')];
+    expect(buttons).toHaveLength(full.flow.length);
+    await act(async () => { buttons[2].click(); });
+    expect(buttons.map(button => button.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'true', 'false', 'false', 'false']);
+    const open = host.querySelector('#architecture [data-open]');
+    expect(open.textContent).toBe('Narration planPlans the words.Receives fromExtraction / OCRPasses toPiper / Kokoro');
+    expect(host.querySelector('#architecture').textContent).toContain('You import a file.');
   });
-  it('leaves out parts that have no text', async () => {
-    await render(<ProjectCasePage project={{ ...study('sonara'), caseStudy: {} }} />);
-    expect(host.querySelector('#flow')).toBeNull();
-    expect(host.querySelectorAll('nav[aria-label="Case study parts"] a')).toHaveLength(3);
+  it('follows the figure choice from the CMS', async () => {
+    const lead = () => host.querySelector('header + div');
+    await render(<ProjectCasePage project={{ ...full, screen: SCREEN }} />);
+    expect(lead().querySelector('img').getAttribute('src')).toBe(SCREEN.url);
+    expect(lead().textContent).toContain('Screenshot');
+    await render(<ProjectCasePage project={{ ...full, screen: SCREEN, figures: 'diagram' }} />);
+    expect(lead().querySelector('[data-visual="reader"]')).toBeTruthy();
+    expect(host.querySelector('#implementation img').getAttribute('src')).toBe(SCREEN.url);
+    await render(<ProjectCasePage project={{ ...full, screen: SCREEN, figures: 'screen-only' }} />);
+    expect(host.querySelector('#architecture button')).toBeNull();
+    expect(host.querySelectorAll('#architecture ol li')).toHaveLength(full.flow.length);
+  });
+  it('labels every picture and enlarges it, moving between pictures and closing again', async () => {
+    await render(<ProjectCasePage project={full} />);
+    const dialog = host.querySelector('dialog');
+    const press = name => act(async () => { [...dialog.querySelectorAll('button')].find(button => button.textContent === name).click(); });
+    expect([...host.querySelectorAll('#implementation figcaption b')].map(item => item.textContent)).toEqual(['Screenshot', 'Before / Concept']);
+    await act(async () => { host.querySelector('#implementation a').click(); });
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('img').getAttribute('src')).toBe('/images/a.webp');
+    await press('Next');
+    expect(dialog.textContent).toContain('2 of 2');
+    expect(dialog.querySelector('img').getAttribute('src')).toBe('/images/b.webp');
+    await press('Next');
+    expect(dialog.textContent).toContain('1 of 2');
+    await press('Close');
+    expect(dialog.open).toBe(false);
+    expect(dialog.querySelector('img')).toBeNull();
   });
 });
 

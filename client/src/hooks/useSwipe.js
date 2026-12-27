@@ -16,6 +16,8 @@ export default function useSwipe(ref, { left, right }) {
       if (event.pointerType !== 'touch') return;
       // A second finger means a pinch, not a swipe.
       if (!event.isPrimary) { reset(); return; }
+      // Enlarged pictures and code are moved with the finger themselves.
+      if (event.target.closest?.('dialog, pre')) return;
       if (event.clientX < EDGE || event.clientX > window.innerWidth - EDGE) return;
       start = { x: event.clientX, y: event.clientY };
     };

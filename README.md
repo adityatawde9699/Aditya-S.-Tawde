@@ -102,6 +102,13 @@ can be shown as is, marked "sign-in needed", or hidden while a demo is down.
 Key notes that start with a number are shown as large results. The skills section
 finds its projects by searching their text, so it needs no upkeep.
 
+A case-study page has up to nine sections (overview, problem, approach, architecture,
+implementation, challenges, results, lessons, future) and hides the empty ones. Lists
+are typed one item per line with parts separated by `|`; the form shows the format.
+Features and plans say Built, In progress, Planned or Research idea, a result is marked
+"Measured" only when it says how, and every picture says whether it is a screenshot,
+chart or concept.
+
 The hero introduction, Focus list and "How I work" are under Introduction and
 How I work in the CMS. The site holds no content of its own: everything comes from the database.
 Deploy the server before the site when both change: a build stops if the server is

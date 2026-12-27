@@ -1,4 +1,4 @@
-.header { position: sticky; top: 0; z-index: 20; height: var(--header-height); border-bottom: var(--rule); background: var(--bg-primary); }
+.header { position: sticky; top: 0; z-index: 20; height: var(--header-height); border-bottom: var(--rule); background: var(--bg-primary); view-transition-name: site-header; }
 .inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
 .brand { min-height: 44px; display: flex; align-items: center; }
 .name { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.005em; color: var(--text-strong); white-space: nowrap; }
@@ -30,5 +30,13 @@
   .nav { display: none; }
   .nav.open { display: flex; position: fixed; top: var(--header-height); inset-inline: 0; height: calc(100dvh - var(--header-height)); background: var(--bg-primary); padding: 2rem var(--page-gutter); flex-direction: column; align-items: stretch; gap: 0; overflow-y: auto; }
   .nav a::after { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav.open a { animation: var(--motion-enter) var(--motion-text) var(--ease-out) both; }
+    .nav.open a:nth-child(2) { animation-delay: 70ms; }
+    .nav.open a:nth-child(3) { animation-delay: 140ms; }
+    .nav.open a:nth-child(4) { animation-delay: 210ms; }
+    .nav.open a:nth-child(5) { animation-delay: 280ms; }
+    .nav.open a:nth-child(6) { animation-delay: 350ms; }
+  }
   .nav a { font-family: var(--font-sans); font-size: 2rem; text-transform: none; border-bottom: var(--rule); padding-block: 1.1rem; }
 }

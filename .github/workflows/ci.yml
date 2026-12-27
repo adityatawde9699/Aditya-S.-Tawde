@@ -50,5 +50,8 @@ jobs:
       - run: cd client && npm ci
       - run: cd client && npm audit --omit=dev --audit-level=high
       - run: cd client && npm run lint
+      # No network: build from the repository's copy of the database.
       - run: cd client && npm run build
+        env:
+          CONTENT_FILE: ../server/src/db/content.json
       - run: cd client && npm test -- --run

@@ -1,0 +1,5 @@
+.screen { margin: 0; min-width: 0; }
+.screen a { display: block; overflow: clip; border: 1px solid var(--border-strong); background: var(--bg-secondary); }
+.screen img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1012; object-fit: contain; filter: grayscale(1); transition: filter 600ms var(--ease-out); }
+.screen a:is(:hover, :focus-visible) img { filter: none; }
+.screen figcaption { padding-top: .875rem; font-size: .9375rem; line-height: 1.55; color: var(--text-secondary); max-width: 60ch; }

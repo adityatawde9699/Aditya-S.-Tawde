@@ -9,11 +9,13 @@
 .controls input { width: min(100%, 420px); min-height: 48px; padding: .75rem 1rem; border: var(--rule); background: var(--bg-secondary); font-size: 1rem; }
 .controls input::placeholder { color: var(--text-faint); }
 .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
-.filters button { padding: .7rem 1rem; min-height: 48px; border: var(--rule); background: transparent; font-size: .9375rem; }
+:global(:root[data-filtering]) .row { view-transition-name: var(--row); }
+.filters button { transition: background var(--transition-fast), color var(--transition-fast), transform 120ms var(--ease-out); padding: .7rem 1rem; min-height: 48px; border: var(--rule); background: transparent; font-size: .9375rem; }
 .filters button[aria-pressed="true"] { color: var(--bg-primary); background: var(--text-primary); border-color: var(--text-primary); }
 .filters button:hover:not([aria-pressed="true"]) { background: var(--surface-solid); }
+.filters button:active { transform: scale(.97); }
 .results { display: flex; justify-content: space-between; padding-block: 1rem; font-size: .9375rem; letter-spacing: 0; color: var(--text-secondary); }
-.list { border-top: var(--rule); }
+.list { position: relative; border-top: var(--rule); }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; padding-block: 2rem; border-bottom: var(--rule); }
 .number { padding-top: .35rem; font-family: var(--font-mono); font-size: .75rem; color: var(--text-faint); }
 .identity h2 { font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 500; letter-spacing: -.02em; }
@@ -27,3 +29,15 @@
 .empty { padding: 4rem 0; color: var(--text-secondary); }
 @media (max-width: 760px) { .controls { flex-direction: column; } .controls input { width: 100%; max-width: none; } .row { grid-template-columns: 1fr; gap: 1rem; } .actions { flex-wrap: wrap; } }
 @media (max-width: 480px) { .breadcrumb { flex-direction: column; } .results > span:last-child { display: none; } .identity h2 + p { line-height: 1.65; } }
+
+/* Hovering one item quiets the others. */
+.row > * { transition: opacity 350ms var(--ease-out); }
+@media (hover: hover) { .list:has(.row:hover) .row:not(:hover) > * { opacity: .5; } }
+
+/* A project's diagram beside the mouse. */
+.preview { display: none; }
+@media (hover: hover) and (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .preview { display: block; position: absolute; top: 0; left: 0; z-index: 2; width: 380px; pointer-events: none; opacity: 0; transform: translate(min(calc(var(--lx, 0px) + 36px), calc(min(100vw, var(--container-width)) - var(--page-gutter) * 2 - 380px)), calc(var(--ly, 0px) - 50%)); transition: opacity 250ms var(--ease-out); }
+  .preview[data-visible] { opacity: 1; }
+  .preview :global(figcaption) { display: none; }
+}

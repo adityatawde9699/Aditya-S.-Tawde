@@ -1,6 +1,7 @@
 .education { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; padding-bottom: 4rem; }
 .timeline { display: flex; gap: 1rem; align-items: center; font-family: var(--font-mono); font-size: .8125rem; align-self: start; margin-top: 3rem; }
-.timeline > div { flex: 1; height: 1px; background: var(--border-strong); position: relative; }
+.timeline > div { flex: 1; height: 1px; position: relative; }
+.timeline > div::before { content: ''; position: absolute; inset: 0; background: var(--border-strong); transform-origin: left; }
 .timeline i { position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-primary); }
 .degree > p:first-child { font-size: .9375rem; }
 .degree h3 { margin-top: 1rem; font-size: clamp(1.75rem, 3.2vw, 2.75rem); letter-spacing: -.015em; line-height: 1.15; font-weight: 500; font-variation-settings: 'opsz' 60; }
@@ -19,9 +20,41 @@
 .credential > p:first-child { font-size: .9375rem; }
 .credential h4 { margin-block: .5rem .25rem; font-size: 1.25rem; font-weight: 600; }
 .credential > p:last-child { color: var(--text-secondary); font-size: .9375rem; }
-.activities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.activities > div { border-top: var(--rule); padding-top: 1rem; }
-.activities h4 { font-size: 1.125rem; margin-top: .5rem; line-height: 1.35; font-weight: 600; }
-.activities p { font-size: .9375rem; margin-top: .5rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.activities { display: grid; }
+.activities > div { position: relative; display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1.4fr); gap: .25rem 2rem; align-items: baseline; padding-block: 1.25rem; border-top: var(--rule); }
+.activities h4 { font-size: 1.125rem; margin-top: 0; line-height: 1.35; font-weight: 600; }
+.activities p { font-size: .9375rem; color: var(--text-secondary); overflow-wrap: anywhere; }
 @media (max-width: 900px) { .education { gap: 3rem; } }
-@media (max-width: 640px) { .education { grid-template-columns: 1fr; gap: 2rem; } .timeline { margin-top: 0; } .certificates li { grid-template-columns: 1fr; gap: .25rem; } .certificates li > span:last-of-type { text-align: left; } .archiveHeader { flex-direction: column; gap: .5rem; } .activities { grid-template-columns: 1fr; gap: 1.5rem; } }
+@media (max-width: 640px) { .education { grid-template-columns: 1fr; gap: 2rem; } .timeline { margin-top: 0; } .certificates li { grid-template-columns: 1fr; gap: .25rem; } .certificates li > span:last-of-type { text-align: left; } .archiveHeader { flex-direction: column; gap: .5rem; } .activities > div { grid-template-columns: 1fr; } }
+
+/* The line draws from the start year toward the present once the row arrives. */
+@keyframes timelineDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .education:global([data-motion-state="entered"]) .timeline > div::before { animation: timelineDraw 2200ms var(--ease-in-out) 500ms both; }
+  .education:global([data-motion-state="entered"]) .timeline > span:last-child { animation: var(--motion-enter) var(--motion-text) var(--ease-out) 300ms both; }
+}
+
+/* One line runs through certificates and events and is drawn as you scroll. */
+.track { position: relative; padding-left: clamp(1.75rem, 4vw, 3.5rem); }
+.track::before, .track::after { content: ''; position: absolute; left: 3px; top: 3.25rem; bottom: 2rem; width: 1px; background: var(--border-color); }
+.track::after { background: var(--text-primary); transform-origin: top; }
+.archiveHeader, .credential { position: relative; }
+.archiveHeader::before, .credential::before, .activities > div::before { content: ''; position: absolute; z-index: 1; left: calc(clamp(1.75rem, 4vw, 3.5rem) * -1); top: 1.6rem; width: 7px; height: 7px; border-radius: 50%; background: var(--text-primary); outline: 4px solid var(--bg-primary); }
+.archiveHeader::before { top: 3.1rem; }
+@keyframes trackDraw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes stationReach { from { background: var(--border-strong); transform: scale(.7); } to { background: var(--text-primary); transform: scale(1); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .track { view-timeline: --track; view-timeline-inset: 45% 55%; }
+    .track::after { animation: trackDraw linear both; animation-timeline: --track; animation-range: cover; }
+    .archiveHeader, .credential, .activities > div { view-timeline: --station; }
+    :is(.archiveHeader, .credential, .activities > div)::before { animation: stationReach linear both; animation-timeline: --station; animation-range: cover 45% cover 55%; }
+  }
+}
+
+/* The first six certificates, until the rest are asked for. Without JavaScript all are listed. */
+.showAll { margin-top: .75rem; padding: 0; border: 0; background-color: transparent; color: var(--text-primary); cursor: pointer; }
+@media (scripting: enabled) { .certificates[data-list="first"] li:nth-child(n + 7) { display: none; } }
+@media (scripting: none) { .showAll { display: none; } }
+.certificates[data-list="all"] li:nth-child(n + 7) { animation: var(--motion-enter) var(--motion-text) var(--ease-out) both; }
+@media print { .certificates[data-list="first"] li:nth-child(n + 7) { display: grid; } .showAll { display: none; } }

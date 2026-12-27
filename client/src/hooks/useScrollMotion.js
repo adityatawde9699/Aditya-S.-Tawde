@@ -15,6 +15,14 @@ export default function useScrollMotion() {
         observer.unobserve(target);
       });
     }, { threshold: 0.08 });
+    // In a sideways row the edge of the next figure shows; wait until it moves in.
+    const railObserver = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        target.dataset.motionState = preference.matches ? 'complete' : 'entered';
+        railObserver.unobserve(target);
+      });
+    }, { threshold: 0.2 });
     // Looping figure motion runs only while the figure is on screen.
     const visibility = new IntersectionObserver(entries => {
       entries.forEach(({ target, isIntersecting }) => { target.dataset.inView = isIntersecting ? 'true' : 'false'; });
@@ -29,13 +37,18 @@ export default function useScrollMotion() {
         tracked.add(target);
         if (target.dataset.motion === 'diagram') visibility.observe(target);
         if (!('motion' in target.dataset)) target.dataset.motion = '';
-        if (preference.matches || (initial && target.getBoundingClientRect().top < viewportHeight)) target.dataset.motionState = 'complete';
-        else observer.observe(target);
+        if (preference.matches || (initial && !target.closest('[data-rail]') && target.getBoundingClientRect().top < viewportHeight)) target.dataset.motionState = 'complete';
+        else {
+          // Hidden only once a script is here to reveal it again.
+          target.dataset.motionState = 'waiting';
+          (target.closest('[data-rail]') ? railObserver : observer).observe(target);
+        }
       });
       initial = false;
       tracked.forEach(target => {
         if (root.contains(target)) return;
         observer.unobserve(target);
+        railObserver.unobserve(target);
         visibility.unobserve(target);
         tracked.delete(target);
       });
@@ -43,6 +56,7 @@ export default function useScrollMotion() {
     const respectPreference = () => {
       if (!preference.matches) return;
       observer.disconnect();
+      railObserver.disconnect();
       visibility.disconnect();
       tracked.forEach(target => { target.dataset.motionState = 'complete'; });
     };
@@ -53,6 +67,7 @@ export default function useScrollMotion() {
     preference.addEventListener('change', respectPreference);
     return () => {
       observer.disconnect();
+      railObserver.disconnect();
       visibility.disconnect();
       mutations.disconnect();
       preference.removeEventListener('change', respectPreference);

@@ -24,7 +24,9 @@ export const SOCIAL_LINKS = [
 
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'adityatawde9699@gmail.com';
 
-export const RESUME_PATH = '/Aditya_Tawde_Resume.docx';
+/** The PDF is exported from the Word file; see the README when updating it. */
+export const RESUME_PATH = '/Aditya_Tawde_Resume.pdf';
+export const RESUME_WORD_PATH = '/Aditya_Tawde_Resume.docx';
 
 /** The blog (separate site). Shown in the main navigation. */
 export const BLOG_URL = import.meta.env.VITE_BLOG_URL || 'https://coffeenme.vercel.app/';

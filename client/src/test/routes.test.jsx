@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FEATURED_PROJECTS } from '../data/projectData.js';
+import { FEATURED_PROJECTS } from './fixture';
 import ArchivePage from '../components/ArchivePage';
 import ProjectCasePage from '../components/ProjectCasePage';
 import Header from '../components/Header';
@@ -28,7 +28,7 @@ describe('project routes', () => {
   it('shows a sourced case study with its architecture, flow, and next project', async () => {
     await render(<ProjectCasePage project={FEATURED_PROJECTS[0]} />);
     expect(host.querySelector('h1').textContent).toBe('Amadeus AI');
-    expect(host.textContent).toContain('Permission-gated tools');
+    expect(host.textContent).toContain(FEATURED_PROJECTS[0].notes[0]);
     expect(host.textContent).toContain('Sonara');
     expect(host.querySelector('a[href="/systems/sonara"]')).toBeTruthy();
   });
@@ -61,7 +61,7 @@ describe('project routes', () => {
     expect(blog?.getAttribute('target')).toBe('_blank');
     expect(blog?.getAttribute('rel')).toContain('noopener');
   });
-  it('gives no sitemap lastmod for bundled content without edit dates', () => {
+  it('gives no sitemap lastmod for content without edit dates', () => {
     expect(pageLastModified('/')).toBeNull();
     expect(pageLastModified(`/systems/${FEATURED_PROJECTS[0].id}`)).toBeNull();
   });

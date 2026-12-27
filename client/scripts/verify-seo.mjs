@@ -3,7 +3,7 @@ import { readFile, access } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
-import { PUBLIC_PATHS, SITE_URL } from '../dist-ssr/entry-server.js';
+import { FEATURED, PUBLIC_PATHS, SITE_URL } from '../dist-ssr/entry-server.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const titles = new Set();
@@ -15,6 +15,7 @@ for (const path of [...PUBLIC_PATHS, '/404']) {
   const window = new Window();
   const document = new window.DOMParser().parseFromString(await readFile(resolve(root, file), 'utf8'), 'text/html');
   assert.equal(document.querySelectorAll('h1').length, 1, `${path}: one visible page heading`);
+  assert.equal(document.querySelectorAll('[hidden][id^="S:"]').length, 0, `${path}: every section is in place without JavaScript`);
   assert.ok(!titles.has(document.title), `${path}: unique title`);
   titles.add(document.title);
   assert.equal(document.querySelectorAll('link[rel="canonical"]').length, 1, `${path}: one canonical`);
@@ -43,10 +44,15 @@ for (const path of [...PUBLIC_PATHS, '/404']) {
   }
   if (path === '/') {
     assert.ok(document.querySelectorAll('#experience ol li').length > 0, 'Course certificates are rendered');
-    assert.ok(document.body.textContent.includes('IBM Generative AI Engineering Professional Certificate'));
-    assert.ok(document.body.textContent.includes('1,142 held-out reviews'));
-    assert.ok(document.body.textContent.includes('2,000 held-out samples'));
+    assert.equal(document.querySelectorAll('#projects article a[href^="/systems/"]').length, PUBLIC_PATHS.filter(item => item.startsWith('/systems/')).length, 'Every case study is in the home page row');
+    assert.ok(document.querySelector('a[href="/Aditya_Tawde_Resume.pdf"]'));
     assert.ok(document.querySelector('a[download][href="/Aditya_Tawde_Resume.docx"]'));
+    await access(resolve(root, 'Aditya_Tawde_Resume.pdf'));
+  }
+  // Pages carry the database text: every system on the home page, every note on its case study.
+  for (const project of FEATURED) {
+    if (path === '/') assert.ok(document.getElementById(project.id).textContent.includes(project.problem), `${project.id}: stored problem on the home page`);
+    if (path === `/systems/${project.id}`) for (const note of project.notes) assert.ok(document.body.textContent.includes(note), `${project.id}: "${note}" is on its case study`);
   }
   await window.happyDOM.close();
 }

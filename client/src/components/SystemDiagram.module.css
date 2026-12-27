@@ -64,13 +64,6 @@
     .figure { view-timeline-name: --figure; }
     .canvas > * { animation: figureDrift linear both; animation-timeline: --figure; }
   }
-  /* Pinned figures on case studies: scrolling the text walks the signal instead. */
-  @media (min-width: 1001px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
-    :global([data-scrub]) { view-timeline-name: --case; }
-    @keyframes scrubStep { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: .35; } }
-    :global([data-scrub]) .figure.figure.figure :is(.flowNode, :is(.stack, .stagger, .lines, .pairs, .route) li)::after { animation: scrubStep linear both; animation-timeline: --case; animation-range: cover calc(30% + var(--motion-order, 0) / var(--steps, 6) * 42%) cover calc(40% + var(--motion-order, 0) / var(--steps, 6) * 42%); }
-    :global([data-scrub]) .figure.figure .flowArrow { animation: none; }
-  }
 }
 
 /* In the home page row the frame is always there and only its contents arrive,

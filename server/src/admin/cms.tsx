@@ -19,7 +19,7 @@ import { adminUsers, contactSubmissions } from '../db/schema.js';
 import { config } from '../config.js';
 import { CATEGORY_LABELS } from '../lib/categories.js';
 import { CMS_FAVICON_SVG, SITE_MARK_SVG } from './brand.js';
-import { coerceField, FieldError, RESOURCES, type Field, type Resource } from './resources.js';
+import { coerceField, formatRows, FieldError, RESOURCES, type Field, type Resource } from './resources.js';
 
 /**
  * Server-rendered CMS (hono/jsx). Replaces the Django Unfold admin with a
@@ -97,6 +97,7 @@ const STYLES = `
   .clip { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-width:46ch; }
   form.stack { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 24px; }
   form.stack .wide { grid-column:1 / -1; }
+  form.stack h2.wide { margin:28px 0 0; padding-top:24px; border-top:1px solid var(--line); }
   form.stack label { display:block; margin:0 0 6px; font-size:13px; font-weight:500; color:var(--body); }
   form.stack label i { font-style:normal; color:var(--muted); font-weight:400; }
   input[type=text], input[type=password], input[type=url], input[type=number], input[type=date], input[type=search], select, textarea {
@@ -232,6 +233,12 @@ const FieldInput: FC<{ field: Field; value: unknown }> = ({ field, value }) => {
   if (field.type === 'lines') {
     return <textarea class="code" id={`f-${field.key}`} name={field.key}>{Array.isArray(v) ? v.join('\n') : String(v ?? '')}</textarea>;
   }
+  if (field.type === 'rows') {
+    return <textarea class="code" id={`f-${field.key}`} name={field.key}>{formatRows(field, v)}</textarea>;
+  }
+  if (field.type === 'code') {
+    return <textarea class="code" id={`f-${field.key}`} name={field.key} spellcheck={false}>{'\n' + String(v)}</textarea>;
+  }
   if (field.type === 'json') {
     const str = typeof v === 'string' ? v : JSON.stringify(v ?? [], null, 2);
     return <textarea class="code" id={`f-${field.key}`} name={field.key}>{str}</textarea>;
@@ -269,6 +276,12 @@ function buildValues(r: Resource, form: Record<string, any>): Record<string, unk
   for (const field of r.fields) {
     const raw = form[field.key];
     values[field.key] = coerceField(field, typeof raw === 'string' ? raw : undefined);
+  }
+  if (r.slug === 'projects') {
+    // An explanation for a step that is not in the flow would never be shown.
+    const field = r.fields.find((f) => f.key === 'flowDetails')!;
+    const unknown = (values.flowDetails as { step: string }[]).find((row) => !(values.flow as string[]).includes(row.step));
+    if (unknown) throw new FieldError(field, `“${unknown.step}” is not one of the system flow steps.`);
   }
   if (r.table === RESOURCES.experiences.table || r.table === RESOURCES.projects.table) {
     values.updatedAt = new Date();
@@ -562,13 +575,15 @@ const RecordForm: FC<{ r: Resource; row: any; action: string; allTech: any[]; se
   selectedTech,
 }) => (
   <form class="stack" method="post" action={action}>
-    {r.fields.map((field) => (
-      <div class={['textarea', 'lines', 'json'].includes(field.type) || (field.help?.length ?? 0) > 90 ? 'wide' : ''}>
+    {r.fields.map((field) => (<>
+      {field.section ? <h2 class="wide">{field.section}</h2> : null}
+      <div class={['textarea', 'lines', 'json', 'rows', 'code'].includes(field.type) || (field.help?.length ?? 0) > 90 ? 'wide' : ''}>
         <label for={`f-${field.key}`}>{field.label}{field.required ? null : <i> optional</i>}</label>
         <FieldInput field={field} value={row[field.key]} />
+        {field.columns ? <div class="help">One per line: <code>{field.columns.map((column) => column.label + (column.required ? '' : ' (optional)')).join(' | ')}</code>{field.columns.filter((column) => column.options).map((column) => ` ${column.label[0].toUpperCase()}${column.label.slice(1)}: ${column.options!.map((value) => column.optionLabels?.[value] ?? value).join(', ')}.`)}</div> : null}
         {field.help ? <div class="help">{field.help}</div> : null}
       </div>
-    ))}
+    </>))}
     {r.hasTechStack && allTech.length ? (
       <div class="wide">
         <label>Tech stack tags</label>

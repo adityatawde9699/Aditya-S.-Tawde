@@ -1,6 +1,7 @@
 import { asc } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
+import type { CaseChallenge, CaseFeature, CaseImage, CaseResult, CaseStep } from '../db/schema.js';
 import {
   certifications,
   currentWork,
@@ -28,6 +29,9 @@ export type FeaturedProject = {
   role: string;
   screen: { url: string; alt: string; caption: string } | null;
   figures: string;
+  statement: string; overview: string; accent: string;
+  features: CaseFeature[]; results: CaseResult[]; challenges: CaseChallenge[]; lessons: string[]; future: CaseFeature[];
+  flowDetails: CaseStep[]; gallery: CaseImage[]; code: { text: string; caption: string } | null;
   /** ISO time of the last CMS edit; used for sitemap <lastmod>. */
   updatedAt?: string;
   caseStudy: { challenge: string; approach: string; implementation: string; boundaries: string };
@@ -80,6 +84,9 @@ export function contentToRows(content: SiteContent) {
     caseChallenge: p.caseStudy.challenge, caseApproach: p.caseStudy.approach,
     caseImplementation: p.caseStudy.implementation, caseBoundaries: p.caseStudy.boundaries,
     role: p.role ?? '', figures: p.figures || 'screen',
+    statement: p.statement ?? '', overview: p.overview ?? '', accent: p.accent ?? '',
+    features: p.features ?? [], results: p.results ?? [], challenges: p.challenges ?? [], lessons: p.lessons ?? [], future: p.future ?? [],
+    flowDetails: p.flowDetails ?? [], gallery: p.gallery ?? [], codeSnippet: p.code?.text ?? '', codeCaption: p.code?.caption ?? '',
     screenUrl: p.screen?.url ?? '', screenAlt: p.screen?.alt ?? '', screenCaption: p.screen?.caption ?? '',
   }));
   const archiveRows = content.archive.map((p, i) => ({
@@ -152,6 +159,9 @@ export function rowsToContent(rows: Rows): SiteContent {
       githubLink: p.githubLink || null, liveLink: p.liveLink || null, liveAccess: p.liveAccess || 'open', blogLink: p.blogLink || null,
       role: p.role.trim(), figures: p.figures || 'screen',
       screen: p.screenUrl ? { url: p.screenUrl, alt: p.screenAlt, caption: p.screenCaption } : null,
+      statement: p.statement, overview: p.overview, accent: p.accent,
+      features: p.features, results: p.results, challenges: p.challenges, lessons: p.lessons, future: p.future,
+      flowDetails: p.flowDetails, gallery: p.gallery, code: p.codeSnippet.trim() ? { text: p.codeSnippet, caption: p.codeCaption } : null,
       updatedAt: p.updatedAt instanceof Date ? p.updatedAt.toISOString() : undefined,
       caseStudy: { challenge: p.caseChallenge, approach: p.caseApproach, implementation: p.caseImplementation, boundaries: p.caseBoundaries },
     })),

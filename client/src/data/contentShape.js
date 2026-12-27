@@ -54,6 +54,28 @@ function figureFields(p) {
     figures: FIGURE_OPTIONS.includes(p.figures) ? p.figures : 'screen',
   };
 }
+/** Values the CMS can store; mirror server/src/lib/categories.ts. */
+export const WORK_STATES = { built: 'Built', progress: 'In progress', planned: 'Planned', research: 'Research idea' };
+const IMAGE_KINDS = ['screenshot', 'chart', 'concept', 'video'];
+const IMAGE_PLACES = ['half', 'wide', 'before', 'after'];
+const ACCENTS = ['amber', 'sage', 'blue', 'clay', 'violet'];
+// An unknown state is shown as planned: nothing may claim to be built by mistake.
+const work = value => records(value).filter(row => text(row.text)).map(row => ({ text: row.text, state: Object.hasOwn(WORK_STATES, row.state) ? row.state : 'planned' }));
+/** The case-study page. Everything is optional, and an older server sends none of it. */
+function caseFields(p) {
+  return {
+    statement: text(p.statement).trim(), overview: text(p.overview).trim(), accent: ACCENTS.includes(p.accent) ? p.accent : '',
+    features: work(p.features), future: work(p.future), lessons: list(p.lessons),
+    results: records(p.results).filter(row => text(row.value) && text(row.label)).map(row => ({ value: row.value, label: row.label, method: text(row.method) })),
+    challenges: records(p.challenges).filter(row => text(row.problem) && text(row.fix)).map(row => ({ problem: row.problem, tried: text(row.tried), fix: row.fix })),
+    flowDetails: records(p.flowDetails).filter(row => text(row.step) && text(row.text)).map(row => ({ step: row.step, text: row.text })),
+    gallery: records(p.gallery).filter(row => image(row.url)).map(row => ({
+      url: row.url, kind: IMAGE_KINDS.includes(row.kind) ? row.kind : 'concept', alt: text(row.alt), caption: text(row.caption),
+      place: IMAGE_PLACES.includes(row.place) ? row.place : 'half',
+    })),
+    code: text(p.code?.text).trim() ? { text: p.code.text, caption: text(p.code.caption) } : null,
+  };
+}
 const liveAccess = value => (LIVE_ACCESS.includes(value) ? value : 'open');
 /** ISO timestamp -> "YYYY-MM-DD" (sitemap lastmod); anything else -> null. */
 const isoDate = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value)) ? value.slice(0, 10) : null);
@@ -72,6 +94,7 @@ export function normalizeContent(raw) {
     githubLink: link(p.githubLink), liveLink: link(p.liveLink), liveAccess: liveAccess(p.liveAccess), blogLink: link(p.blogLink),
     updatedAt: isoDate(p.updatedAt) || undefined,
     ...figureFields(p),
+    ...caseFields(p),
     caseStudy: {
       challenge: text(p.caseStudy?.challenge), approach: text(p.caseStudy?.approach),
       implementation: text(p.caseStudy?.implementation), boundaries: text(p.caseStudy?.boundaries),

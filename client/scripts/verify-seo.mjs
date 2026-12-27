@@ -52,7 +52,12 @@ for (const path of [...PUBLIC_PATHS, '/404']) {
   // Pages carry the database text: every system on the home page, every note on its case study.
   for (const project of FEATURED) {
     if (path === '/') assert.ok(document.getElementById(project.id).textContent.includes(project.problem), `${project.id}: stored problem on the home page`);
-    if (path === `/systems/${project.id}`) for (const note of project.notes) assert.ok(document.body.textContent.includes(note), `${project.id}: "${note}" is on its case study`);
+    if (path === `/systems/${project.id}`) {
+      // Notes that start with a number give way to the detailed results, when there are any.
+      const notes = project.notes.filter(note => !project.results.length || !/^\d/.test(note));
+      const texts = [...notes, project.statement, ...project.results.map(row => row.label), ...project.features.map(row => row.text), ...project.flowDetails.map(row => row.text)];
+      for (const text of texts) assert.ok(document.body.textContent.includes(text), `${project.id}: "${text}" is on its case study`);
+    }
   }
   await window.happyDOM.close();
 }

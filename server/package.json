@@ -27,7 +27,7 @@
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
